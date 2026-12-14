@@ -616,11 +616,17 @@ export function buildGmData(payload, campaignSlug) {
       const liquid    = h.liquid?.value ?? h.liquid;
       const distCode  = h.distribution?.code ?? (typeof h.distribution === "number" ? h.distribution : null);
       const distDesc  = h.distribution?.description ?? HYDRO_DISTRIBUTION[distCode] ?? "—";
-      return [
+      const prevLiquid = h.previous_liquid?.value ?? h.previous_liquid;
+      const rows = [
         { label: "MTU.label.hydrographics", value: h.code != null ? `${h.code} — ${hydroDesc}` : "—" },
+        { label: "MTU.label.surfaceCoverage", value: h.percentage != null ? `${h.percentage}%` : "—" },
         { label: "MTU.label.liquid",        value: liquid ?? "—" },
+        { label: "MTU.label.geography",     value: h.geography ? snakeToTitle(h.geography) : "—" },
         { label: "MTU.label.distribution",  value: distCode != null ? `${distCode} — ${distDesc}` : "—" },
+        { label: "MTU.label.distributionEffect", value: h.distribution?.effect ?? "—" },
       ];
+      if (prevLiquid) rows.push({ label: "MTU.label.previousLiquid", value: prevLiquid });
+      return rows;
     })(),
 
     population: (() => {
@@ -743,13 +749,13 @@ function fmtDm(n) {
 
 function hydroRange(code) {
   const ranges = {
-    0:  "No free standing water",
-    1:  "1%–5%",
-    2:  "6%–15%",
-    3:  "16%–25%",
-    4:  "26%–35%",
-    5:  "36%–45%",
-    6:  "46%–55%",
+    0:  "0%–5%",
+    1:  "6%–15%",
+    2:  "16%–25%",
+    3:  "26%–35%",
+    4:  "36%–45%",
+    5:  "46%–55%",
+    6:  "56%–65%",
     7:  "66%–75%",
     8:  "76%–85%",
     9:  "86%–95%",
