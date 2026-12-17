@@ -234,6 +234,7 @@
       "mass": "Mass",
       "density": "Density",
       "rotation": "Rotation",
+      "solarDay": "Solar Day",
       "axialTilt": "Axial Tilt",
       "albedo": "Albedo",
       "greenhouse": "Greenhouse",

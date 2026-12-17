@@ -175,6 +175,7 @@ export function normalizeBodyPayload(body, systemContext) {
     mass:          body.mass ?? null,
     density:       body.density ?? null,
     rotation:      body.rotation ?? null,
+    solar_day_description: body.solar_day_description ?? null,
     axial_tilt:    body.axial_tilt ?? null,
     albedo:        body.albedo ?? null,
     greenhouse:    body.greenhouse ?? null,
@@ -599,6 +600,9 @@ export function buildGmData(payload, campaignSlug) {
     environmental: [
       { label: "MTU.label.temperature", value: `${Math.round(payload.temperature - 273.15)}°C` },
       { label: "MTU.label.rotation",    value: `${fmt(payload.rotation, 2)} hours` },
+      ...(payload.solar_day_description
+        ? [{ label: "MTU.label.solarDay", value: payload.solar_day_description }]
+        : []),
       { label: "MTU.label.axialTilt",   value: `${fmt(payload.axial_tilt, 1)}°` },
       { label: "MTU.label.albedo",      value: fmt(payload.albedo, 2) },
       { label: "MTU.label.greenhouse",  value: fmt(payload.greenhouse, 2) },
