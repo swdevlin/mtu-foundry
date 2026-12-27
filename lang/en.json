@@ -89,6 +89,8 @@
         "factions": "The journal of a balkanised main world now has its factions, their relationships and, for GMs, their nations. Refresh a journal to add them.",
         "cultureDms": "The culture DMs on the GM page were wrong and now match MTU. Refresh your journals to correct them.",
         "updateMessage": "After an update, a message like this one tells GMs what changed.",
+        "refereeStarmap": "With the MTU API key set, a GM's starmap now shows everything, not only what players may see. Players see no change.",
+        "playerView": "To share your screen, choose Switch referee / player view in the starmap window's menu. The starmap then shows you what players see.",
         "menuV12": "In Foundry v12, the MTU commands are now icons in the scene controls, as in later versions, instead of a menu."
       }
     },

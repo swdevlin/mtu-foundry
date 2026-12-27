@@ -2,7 +2,7 @@
   "id": "my-traveller-universe",
   "title": "My Traveller Universe",
   "description": "Foundry integration for My Traveller Universe.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "compatibility": {
     "minimum": "12",
     "verified": "14"
@@ -42,5 +42,5 @@
   ],
   "url": "https://mytravelleruniverse.net",
   "manifest": "https://github.com/swdevlin/mtu-foundry/releases/latest/download/module.json",
-  "download": "https://github.com/swdevlin/mtu-foundry/releases/download/v2.0.1/my-traveller-universe.zip"
+  "download": "https://github.com/swdevlin/mtu-foundry/releases/download/v2.0.2/my-traveller-universe.zip"
 }
