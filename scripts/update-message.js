@@ -7,6 +7,7 @@ const RELEASES_URL = "https://github.com/swdevlin/mtu-foundry/releases";
  * A version that is not listed is not announced.
  */
 export const RELEASES = [
+  { version: "2.0.2", changes: ["refereeStarmap", "playerView"] },
   { version: "2.0.1", changes: ["menuV12"] },
   { version: "2.0", changes: ["starmap", "starmapWindows", "starmapTheme", "reference", "menu", "importButton", "apiKey", "factions", "cultureDms", "updateMessage"] },
 ];
