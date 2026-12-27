@@ -11,6 +11,10 @@
 # It is installed in every version of Foundry on the Windows drive, from WSL: the installed one, whose data is in
 # AppData/Local/FoundryVTT, and the portable ones in C:\Foundry13, C:\Foundry14 and so on. To choose, set FOUNDRY_DATA to
 # their Data folders, with a colon between them.
+#
+# It is also installed on the Foundry server, whose data is in W:\FoundryVTT, if that drive is connected. Set FOUNDRY_SHARE to
+# another Windows path to its Data folder, or to nothing to leave it out. A local MTU address only works there for a browser
+# on this computer: use --live for a game with players.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -48,6 +52,13 @@ for folder in "${folders[@]}"; do
   fi
 done
 
+# WSL does not mount network drives, so Windows does this one.
+share=${FOUNDRY_SHARE-W:\\FoundryVTT\\Data}
+if [[ -n $share ]] && ! powershell.exe -NoProfile -Command "if (-not (Test-Path -LiteralPath '$share\\modules')) { exit 1 }" < /dev/null; then
+  echo "Skipping $share: it has no modules folder, or is not connected" >&2
+  share=
+fi
+
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT
 if [[ -n $ref ]]; then
@@ -68,3 +79,15 @@ for folder in "${folders[@]}"; do
   rsync -rt --delete "$staging"/ "$dest"/
   echo "Installed ${ref:-this checkout} in $dest, using $mtu"
 done
+
+if [[ -n $share ]]; then
+  dest=$share\\modules\\$id
+  # Below 8, robocopy's exit status says what it copied.
+  status=0
+  robocopy.exe "$(wslpath -w "$staging")" "$dest" /MIR /R:2 /W:2 /NP /NFL /NDL /NJH /NJS < /dev/null || status=$?
+  if ((status >= 8)); then
+    echo "Could not install in $dest" >&2
+    exit 1
+  fi
+  echo "Installed ${ref:-this checkout} in $dest, using $mtu"
+fi
