@@ -59,21 +59,22 @@ test("says nothing in a world that has just got the module", async () => {
   assert.equal(settings.announcedVersion, "2.0");
 });
 
+// These use versions far ahead of the real ones, which may have changes to announce.
 test("says nothing for a version without listed changes", async () => {
-  settings.announcedVersion = "2.0";
-  version = "2.0.1";
+  settings.announcedVersion = "99.0";
+  version = "99.1";
   await announceUpdate();
   assert.equal(messages.length, 0);
-  assert.equal(settings.announcedVersion, "2.0.1");
+  assert.equal(settings.announcedVersion, "99.1");
 });
 
 test("covers every version that was skipped, and none that is not installed", async (t) => {
-  RELEASES.unshift({ version: "2.11", changes: [] }, { version: "2.10", changes: [] }, { version: "2.9", changes: [] });
+  RELEASES.unshift({ version: "99.11", changes: [] }, { version: "99.10", changes: [] }, { version: "99.9", changes: [] });
   t.after(() => RELEASES.splice(0, 3));
-  settings.announcedVersion = "2.0";
-  version = "2.10";
+  settings.announcedVersion = "99.0";
+  version = "99.10";
   await announceUpdate();
-  assert.deepEqual([...messages[0].content.matchAll(/version ([\d.]+)</g)].map((match) => match[1]), ["2.10", "2.9"]);
+  assert.deepEqual([...messages[0].content.matchAll(/version ([\d.]+)</g)].map((match) => match[1]), ["99.10", "99.9"]);
 });
 
 test("does not count it as announced if the message could not be posted", async () => {
