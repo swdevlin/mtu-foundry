@@ -15,12 +15,9 @@ import {
   RESOURCE_RATING,
   STARPORT,
 } from "./mtu-lookups.js";
+import { getApiKey } from "./api-key.js";
 
 const MODULE_ID = "my-traveller-universe";
-
-export function getApiKey() {
-  return game.settings.get(MODULE_ID, "apiKey");
-}
 
 export function buildHeaders({ includeAuth = false } = {}) {
   const headers = { Accept: "application/json" };

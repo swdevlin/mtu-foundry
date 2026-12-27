@@ -3,7 +3,7 @@
     "settings": {
       "apiKey": {
         "name": "MTU API key",
-        "hint": "Bearer token used to authenticate requests to the MTU API. Set by the GM; used only for the GM's own requests, including /library searches run by the GM."
+        "hint": "Your campaign's API token, from its settings page in MTU. Kept only in this browser, for this world, and never shared with players. Enter it again in each browser you run the game from. Used for imports, refreshes and your own /library searches."
       },
       "defaultFolderName": {
         "name": "Default journal folder",
@@ -45,6 +45,8 @@
       "refreshFailed": "MTU refresh failed: {message}",
       "entryMissingMetadata": "This journal entry is missing MTU metadata.",
       "entryRefreshed": "MTU journal \"{name}\" refreshed.",
+      "apiKeyMoved": "The MTU API key was stored where players could read it. It is now kept only in this browser. Regenerate the API token in your MTU campaign settings, then enter the new one in Module Settings.",
+      "apiKeyMoveFailed": "The MTU API key is still stored where players can read it, because it could not be moved. Regenerate the API token in your MTU campaign settings, and see the browser console (F12) for details.",
       "gmOnly": "Only a GM can import MTU journals.",
       "fetchFailed": "Could not fetch MTU data: {message}",
       "entryCreated": "Created MTU journal \"{name}\".",

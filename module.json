@@ -18,6 +18,7 @@
   },
   "esmodules": [
     "scripts/mtu-lookups.js",
+    "scripts/api-key.js",
     "scripts/mtu-api.js",
     "scripts/import-dialog.js",
     "scripts/main.js"

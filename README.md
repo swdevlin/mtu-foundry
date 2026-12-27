@@ -68,8 +68,14 @@ Install the module through Foundry’s **Install Module** interface using the mo
 
 | Setting | Scope | Description |
 |--------|------|-------------|
-| MTU API Key | World | Used for authenticated GM-only requests |
+| MTU API Key | This browser | Used for authenticated GM-only requests. Listed only for a GM |
 | Default Journal Folder | World | Destination folder for imported entries |
+
+---
+
+### Upgrading from 1.1 or earlier
+
+The API key used to be a world setting, which Foundry sends to every player. The first GM to open the world after the upgrade has it moved to their browser and deleted from the world. Players could have read the old key, so **regenerate the API token** in MTU's Campaign Settings and enter the new one. Any other GM enters it in their own browser.
 
 ---
 

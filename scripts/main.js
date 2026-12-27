@@ -12,15 +12,16 @@ import {
   mapWebpUrl,
   normalizeBodyPayload,
 } from "./mtu-api.js";
+import { getApiKey, moveApiKeyOutOfWorld, registerApiKeySetting } from "./api-key.js";
 
 function isV13Plus() {
   return Number(game.release?.generation ?? 0) >= 13;
 }
 
+// Only a GM's requests use the API key; players don't have it.
 function checkRequiredSettings() {
   const slug = game.settings.get(MODULE_ID, "campaignSlug");
-  const key = game.settings.get(MODULE_ID, "apiKey");
-  if (slug && key) return true;
+  if (slug && (getApiKey() || !game.user.isGM)) return true;
 
   Dialog.prompt({
     title: game.i18n.localize("MTU.warn.configRequired.title"),
@@ -40,16 +41,6 @@ function openMtuImportDialog() {
 /* -------------------------------- */
 
 Hooks.once("init", () => {
-  game.settings.register(MODULE_ID, "apiKey", {
-    name: "MTU.settings.apiKey.name",
-    hint: "MTU.settings.apiKey.hint",
-    scope: "world",
-    config: true,
-    type: String,
-    default: "",
-    restricted: true
-  });
-
   game.settings.register(MODULE_ID, "defaultFolderName", {
     name: "MTU.settings.defaultFolderName.name",
     hint: "MTU.settings.defaultFolderName.hint",
@@ -84,6 +75,13 @@ Hooks.once("init", () => {
     patchV13JournalDirectoryContext();
   }
 });
+
+/* -------------------------------- */
+/* API key                          */
+/* -------------------------------- */
+
+Hooks.once("setup", registerApiKeySetting);
+Hooks.once("ready", moveApiKeyOutOfWorld);
 
 /* -------------------------------- */
 /* Journal directory button         */
