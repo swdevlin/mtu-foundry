@@ -661,14 +661,14 @@ export function buildGmData(payload, campaignSlug) {
             ? (payload.sophont_name ? `${yes()} — ${payload.sophont_name}` : yes())
             : no() },
         { label: "MTU.label.extinctSophont",      value: extinctSoph ? yes() : no() },
-        { label: "MTU.label.diversity",           value: fmtDm(p.diversity) },
-        { label: "MTU.label.xenophilia",          value: fmtDm(p.xenophilia) },
-        { label: "MTU.label.uniqueness",          value: fmtDm(p.uniqueness) },
-        { label: "MTU.label.symbology",           value: fmtDm(p.symbology) },
-        { label: "MTU.label.cohesion",            value: fmtDm(p.cohesion) },
-        { label: "MTU.label.progressiveness",     value: fmtDm(p.progressiveness) },
-        { label: "MTU.label.expansionism",        value: fmtDm(p.expansionism) },
-        { label: "MTU.label.militancy",           value: fmtDm(p.militancy) },
+        { label: "MTU.label.diversity",           value: cultureTrait(p.culture, "diversity") },
+        { label: "MTU.label.xenophilia",          value: cultureTrait(p.culture, "xenophilia") },
+        { label: "MTU.label.uniqueness",          value: cultureTrait(p.culture, "uniqueness") },
+        { label: "MTU.label.symbology",           value: cultureTrait(p.culture, "symbology") },
+        { label: "MTU.label.cohesion",            value: cultureTrait(p.culture, "cohesion") },
+        { label: "MTU.label.progressiveness",     value: cultureTrait(p.culture, "progressiveness") },
+        { label: "MTU.label.expansionism",        value: cultureTrait(p.culture, "expansionism") },
+        { label: "MTU.label.militancy",           value: cultureTrait(p.culture, "militancy") },
         { label: "MTU.label.habitabilityRating",  value: payload.habitability_rating ?? "—" },
         { label: "MTU.label.biomassRating",       value: biomassVal ?? "—" },
         { label: "MTU.label.biodiversityRating",  value: biodiverCode != null ? `${biodiverCode} — ${biodiverDesc}` : "—" },
@@ -744,11 +744,10 @@ function buildJumpShadowTimes(payload) {
   }));
 }
 
-function fmtDm(n) {
-  if (n == null) return "—";
-  const dm = n - 7;
-  const dmStr = dm > 0 ? `DM +${dm}` : dm < 0 ? `DM ${dm}` : "DM ±0";
-  return `${n} (${dmStr})`;
+// A trait's value and the size of its DM, which MTU works out. Its sign depends on what is rolled.
+function cultureTrait(culture, name) {
+  const trait = culture?.traits?.find(({ label }) => label.toLowerCase() === name);
+  return trait ? `${trait.value} (DM ±${trait.dm})` : "—";
 }
 
 function hydroRange(code) {
