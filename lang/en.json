@@ -2,8 +2,8 @@
   "MTU": {
     "settings": {
       "apiKey": {
-        "name": "MTU API key",
-        "hint": "Your campaign's API token, from its settings page in MTU. Kept only in this browser, for this world, and never shared with players. Enter it again in each browser you run the game from. Used for imports, refreshes and your own /library searches."
+        "name": "API key",
+        "hint": "Your campaign's API token, from its settings page in MTU. Kept only in this browser, for this world, and never shared with players. Enter it again in each browser you run the game from. Used for imports, refreshes, and searching all of the rulebooks."
       },
       "defaultFolderName": {
         "name": "Default journal folder",
@@ -75,7 +75,8 @@
         "apiKey": "The MTU API key is now kept only in the GM's browser. Players could have read the old one, so regenerate the API token in your MTU campaign settings and enter the new one in Module Settings.",
         "factions": "The journal of a balkanised main world now has its factions, their relationships and, for GMs, their nations. Refresh a journal to add them.",
         "cultureDms": "The culture DMs on the GM page were wrong and now match MTU. Refresh your journals to correct them.",
-        "updateMessage": "After an update, a message like this one tells GMs what changed."
+        "updateMessage": "After an update, a message like this one tells GMs what changed.",
+        "menuV12": "In Foundry v12, the MTU commands are now icons in the scene controls, as in later versions, instead of a menu."
       }
     },
     "library": {

@@ -6,8 +6,11 @@
 #   ./deploy-dev.sh --live                   this checkout, with the live MTU site
 #   ./deploy-dev.sh --live main              the committed version of a branch or tag, with the live MTU site
 #
-# Only the installed copy is changed to use the local address. Foundry's Data folder is found on the Windows drive from
-# WSL, or set FOUNDRY_DATA.
+# Only the installed copies are changed to use the local address.
+#
+# It is installed in every version of Foundry on the Windows drive, from WSL: the installed one, whose data is in
+# AppData/Local/FoundryVTT, and the portable ones in C:\Foundry13, C:\Foundry14 and so on. To choose, set FOUNDRY_DATA to
+# their Data folders, with a colon between them.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -27,19 +30,23 @@ if [[ ! $mtu =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]]; then
   exit 1
 fi
 
-if [[ -z ${FOUNDRY_DATA:-} ]]; then
+if [[ -n ${FOUNDRY_DATA:-} ]]; then
+  IFS=: read -ra folders <<< "$FOUNDRY_DATA"
+else
   shopt -s nullglob
-  found=(/mnt/c/Users/*/AppData/Local/FoundryVTT/Data)
-  if [[ ${#found[@]} -ne 1 ]]; then
-    echo "Found ${#found[@]} Foundry Data folders. Set FOUNDRY_DATA to the one to use." >&2
+  folders=(/mnt/c/Users/*/AppData/Local/FoundryVTT/Data /mnt/c/Foundry[0-9]*/Data)
+  if [[ ${#folders[@]} -eq 0 ]]; then
+    echo "Found no Foundry Data folder. Set FOUNDRY_DATA to the one to use." >&2
     exit 1
   fi
-  FOUNDRY_DATA=${found[0]}
 fi
-if [[ ! -d $FOUNDRY_DATA/modules ]]; then
-  echo "No modules folder in $FOUNDRY_DATA" >&2
-  exit 1
-fi
+# All of them first, so that it is not installed in only some.
+for folder in "${folders[@]}"; do
+  if [[ ! -d $folder/modules ]]; then
+    echo "No modules folder in $folder" >&2
+    exit 1
+  fi
+done
 
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT
@@ -55,7 +62,9 @@ if [[ $mtu != "$live" ]]; then
   sed -i "s#$live#$mtu#g" "$staging"/scripts/*.js
 fi
 
-dest=$FOUNDRY_DATA/modules/$id
-mkdir -p "$dest"
-rsync -rt --delete "$staging"/ "$dest"/
-echo "Installed ${ref:-this checkout} in $dest, using $mtu"
+for folder in "${folders[@]}"; do
+  dest=$folder/modules/$id
+  mkdir -p "$dest"
+  rsync -rt --delete "$staging"/ "$dest"/
+  echo "Installed ${ref:-this checkout} in $dest, using $mtu"
+done
