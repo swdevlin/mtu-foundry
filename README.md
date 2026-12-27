@@ -1,7 +1,7 @@
 # My Traveller Universe (MTU)
 
 [![Foundry v12+](https://img.shields.io/badge/foundry-v12%2B-informational)](#compatibility)
-[![Verified](https://img.shields.io/badge/verified-v13-brightgreen)](#compatibility)
+[![Verified](https://img.shields.io/badge/verified-v14-brightgreen)](#compatibility)
 [![Version](https://img.shields.io/github/v/release/swdevlin/mtu-foundry)](https://github.com/swdevlin/mtu-foundry/releases)
 [![License](https://img.shields.io/github/license/swdevlin/mtu-foundry)](LICENSE)
 
@@ -33,6 +33,7 @@ It creates structured journal entries with both player-facing and GM-only views,
   - Refreshing entries from MTU
   - Updating existing imports
 - Secure GM data access via API key
+- Tells GMs what changed in a chat message after an update
 - **Starmap** window showing the campaign's interactive MTU starmap to the referee and players
 
 ---
@@ -121,7 +122,7 @@ The API key used to be a world setting, which Foundry sends to every player. The
 ## Compatibility
 
 - Minimum: Foundry VTT v12
-- Verified: Foundry VTT v13
+- Verified: Foundry VTT v12, v13 and v14
 
 ---
 

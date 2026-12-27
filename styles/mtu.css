@@ -250,3 +250,23 @@
   width: auto;
   color: inherit;
 }
+
+/* ── Update message ─────────────────────────────────────────── */
+
+.mtu-update header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mtu-update header img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+}
+
+.mtu-update header h2 {
+  margin: 0;
+  border: 0;
+}

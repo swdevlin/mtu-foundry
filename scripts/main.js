@@ -16,6 +16,7 @@ import { moveApiKeyOutOfWorld, registerApiKeySetting } from "./api-key.js";
 import { addMtuButtonV12, addMtuControl } from "./mtu-menu.js";
 import { openReference, openStarmap, updateStarmapTheme } from "./starmap-app.js";
 import { registerStarmapThemeSetting } from "./starmap-theme.js";
+import { announceUpdate, registerUpdateSetting } from "./update-message.js";
 
 function isV13Plus() {
   return Number(game.release?.generation ?? 0) >= 13;
@@ -69,6 +70,13 @@ Hooks.once("init", () => {
 
 Hooks.once("setup", registerApiKeySetting);
 Hooks.once("ready", moveApiKeyOutOfWorld);
+
+/* -------------------------------- */
+/* Update message                   */
+/* -------------------------------- */
+
+Hooks.once("init", registerUpdateSetting);
+Hooks.once("ready", announceUpdate);
 
 /* -------------------------------- */
 /* MTU button                       */

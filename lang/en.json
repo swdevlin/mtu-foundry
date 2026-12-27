@@ -61,6 +61,23 @@
       "title": "Reference",
       "noKey": "Only the rulebooks that players may search are searched, because the MTU API key is not set. Enter it in Module Settings, then close Reference and open it again."
     },
+    "update": {
+      "title": "My Traveller Universe updated",
+      "version": "Version {version}",
+      "allReleases": "All releases",
+      "changes": {
+        "starmap": "The campaign's MTU starmap now opens in a Foundry window, for the GM and players. It shows only what players may see.",
+        "starmapWindows": "Clicking a star, planet, belt, gas giant or moon opens it in a window of its own, and so does Travel Times.",
+        "starmapTheme": "Everyone can choose the starmap's colours, with Starmap theme in Module Settings.",
+        "reference": "Reference, in the same place as the starmap, searches the campaign's rulebooks in a window: all of them for a GM, and those that players may search for everyone else.",
+        "menu": "The MTU icon at the end of the scene controls has buttons to open the starmap, search the rulebooks and import star systems. It replaces the import button in the Journal tab.",
+        "importButton": "The starmap's side panel has a Journal button if the star system has a journal you may read. If it has none, GMs get an Import button.",
+        "apiKey": "The MTU API key is now kept only in the GM's browser. Players could have read the old one, so regenerate the API token in your MTU campaign settings and enter the new one in Module Settings.",
+        "factions": "The journal of a balkanised main world now has its factions, their relationships and, for GMs, their nations. Refresh a journal to add them.",
+        "cultureDms": "The culture DMs on the GM page were wrong and now match MTU. Refresh your journals to correct them.",
+        "updateMessage": "After an update, a message like this one tells GMs what changed."
+      }
+    },
     "library": {
       "usage": "Usage: /library <search term>",
       "resultsFor": "Library results for \"{term}\"",
