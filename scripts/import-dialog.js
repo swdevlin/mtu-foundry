@@ -33,6 +33,7 @@ export class MtuImportDialog extends FormApplication {
 
   getData() {
     return {
+      sourceUrl:           this.object?.sourceUrl ?? "",
       defaultFolderName:   game.settings.get(MODULE_ID, "defaultFolderName"),
       mDrive:              game.settings.get(MODULE_ID, "mDrive"),
       createOverviewPage:          true,

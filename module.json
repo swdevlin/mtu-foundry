@@ -21,6 +21,11 @@
     "scripts/api-key.js",
     "scripts/mtu-api.js",
     "scripts/import-dialog.js",
+    "scripts/starmap-url.js",
+    "scripts/starmap-theme.js",
+    "scripts/import-system.js",
+    "scripts/starmap-app.js",
+    "scripts/mtu-menu.js",
     "scripts/main.js"
   ],
   "styles": [

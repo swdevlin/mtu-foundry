@@ -1,4 +1,4 @@
-import { MtuImportDialog } from "./import-dialog.js";
+import { checkRequiredSettings, openImportDialog } from "./import-system.js";
 import {
   MODULE_ID,
   buildGmData,
@@ -12,28 +12,13 @@ import {
   mapWebpUrl,
   normalizeBodyPayload,
 } from "./mtu-api.js";
-import { getApiKey, moveApiKeyOutOfWorld, registerApiKeySetting } from "./api-key.js";
+import { moveApiKeyOutOfWorld, registerApiKeySetting } from "./api-key.js";
+import { addMtuButtonV12, addMtuControl } from "./mtu-menu.js";
+import { openReference, openStarmap, updateStarmapTheme } from "./starmap-app.js";
+import { registerStarmapThemeSetting } from "./starmap-theme.js";
 
 function isV13Plus() {
   return Number(game.release?.generation ?? 0) >= 13;
-}
-
-// Only a GM's requests use the API key; players don't have it.
-function checkRequiredSettings() {
-  const slug = game.settings.get(MODULE_ID, "campaignSlug");
-  if (slug && (getApiKey() || !game.user.isGM)) return true;
-
-  Dialog.prompt({
-    title: game.i18n.localize("MTU.warn.configRequired.title"),
-    content: `<p>${game.i18n.localize("MTU.warn.configRequired.body")}</p>`,
-    label: game.i18n.localize("MTU.warn.configRequired.ok")
-  });
-
-  return false;
-}
-
-function openMtuImportDialog() {
-  if (checkRequiredSettings()) new MtuImportDialog().render(true);
 }
 
 /* -------------------------------- */
@@ -71,6 +56,8 @@ Hooks.once("init", () => {
     restricted: true
   });
 
+  registerStarmapThemeSetting(updateStarmapTheme);
+
   if (isV13Plus()) {
     patchV13JournalDirectoryContext();
   }
@@ -84,85 +71,31 @@ Hooks.once("setup", registerApiKeySetting);
 Hooks.once("ready", moveApiKeyOutOfWorld);
 
 /* -------------------------------- */
-/* Journal directory button         */
+/* MTU button                       */
 /* -------------------------------- */
 
-function makeMtuButton() {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "mtu-import-url";
-  btn.innerHTML = `<i class="fas fa-satellite-dish"></i> ${game.i18n.localize("MTU.button.import")}`;
-  btn.addEventListener("click", openMtuImportDialog);
-  return btn;
+function mtuCommands() {
+  const commands = [
+    { name: "starmap", label: "MTU.starmap.title", icon: "fa-solid fa-star", run: openStarmap },
+    { name: "reference", label: "MTU.reference.title", icon: "fa-solid fa-book", run: openReference },
+  ];
+  if (game.user?.isGM) {
+    commands.push({ name: "import", label: "MTU.button.import", icon: "fa-solid fa-satellite-dish", run: () => openImportDialog() });
+  }
+  return commands;
 }
 
-function addMtuJournalButtonV13(app, html) {
-  if (!game.user?.isGM) return;
+Hooks.on("getSceneControlButtons", (controls) => {
+  if (isV13Plus()) addMtuControl(controls, mtuCommands());
+});
 
-  const root =
-    html instanceof HTMLElement ? html :
-      app?.element instanceof HTMLElement ? app.element :
-        app?.element?.[0] instanceof HTMLElement ? app.element[0] :
-          null;
+Hooks.on("renderSceneControls", (_app, html) => {
+  if (!isV13Plus()) addMtuButtonV12(html, mtuCommands());
+});
 
-  if (!root) {
-    console.warn("MTU | Could not resolve JournalDirectory root element in v13", { app, html });
-    return;
-  }
-
-  if (root.querySelector(".mtu-import-url")) return;
-
-  let target =
-    root.querySelector(".directory-header .header-actions") ||
-    root.querySelector(".directory-header .action-buttons") ||
-    root.querySelector(".directory-header");
-
-  if (!target) {
-    console.warn("MTU | Could not find journal directory header target", root);
-    return;
-  }
-
-  if (target.classList.contains("directory-header")) {
-    let wrapper = target.querySelector(".mtu-header-controls");
-    if (!wrapper) {
-      wrapper = document.createElement("div");
-      wrapper.className = "mtu-header-controls";
-      target.appendChild(wrapper);
-    }
-    target = wrapper;
-  }
-
-  target.prepend(makeMtuButton());
-}
-
-function addMtuJournalButtonV12(html) {
-  if (!game.user?.isGM) return;
-  if (html.find(".mtu-import-url").length) return;
-
-  const btn = $(`
-    <button type="button" class="mtu-import-url">
-      <i class="fas fa-satellite-dish"></i> ${game.i18n.localize("MTU.button.import")}
-    </button>
-  `);
-
-  btn.on("click", openMtuImportDialog);
-
-  const $target =
-    html.find(".directory-header .action-buttons").first().length
-      ? html.find(".directory-header .action-buttons").first()
-      : html.find(".directory-header").first();
-
-  if ($target.length) {
-    $target.prepend(btn);
-  }
-}
-
-Hooks.on("renderJournalDirectory", (app, html) => {
-  if (isV13Plus()) {
-    addMtuJournalButtonV13(app, html);
-  } else {
-    addMtuJournalButtonV12(html);
-  }
+// For macros: game.modules.get("my-traveller-universe").api.openStarmap(), or openReference()
+Hooks.once("setup", () => {
+  game.modules.get(MODULE_ID).api = { openStarmap, openReference };
 });
 
 /* -------------------------------- */
@@ -371,7 +304,7 @@ function getV13JournalDirectoryContextOptions() {
       icon: '<i class="fas fa-satellite-dish"></i>',
       condition: () => true,
       callback: async () => {
-        openMtuImportDialog();
+        openImportDialog();
       }
     }
   ];
@@ -428,7 +361,7 @@ Hooks.on("getJournalDirectoryEntryContext", (_html, options) => {
       icon: '<i class="fas fa-satellite-dish"></i>',
       condition: () => true,
       callback: async () => {
-        openMtuImportDialog();
+        openImportDialog();
       }
     }
   );

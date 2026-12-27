@@ -11,19 +11,55 @@
       },
       "campaignSlug": {
         "name": "Campaign slug",
-        "hint": "Used when importing by bare numeric ID. Overridden by the slug in any pasted URL."
+        "hint": "Used by the starmap, and when importing by bare numeric ID. Overridden by the slug in any pasted URL."
+      },
+      "starmapTheme": {
+        "name": "Starmap theme",
+        "hint": "The colours of the starmap and the windows it opens. Only for you, in this browser."
       },
       "mDrive": {
         "name": "Default M-drive rating",
         "hint": "Pre-fills the M-drive field in the import dialog. Automatically updated after each import."
       }
     },
+    "theme": {
+      "dark": "Dark",
+      "light": "Light",
+      "aslan": "Aslan",
+      "bwap": "Bwap",
+      "darrian": "Darrian",
+      "deepnight": "Deepnight",
+      "droyne": "Droyne",
+      "hiver": "Hiver",
+      "imperium": "Imperium",
+      "kkree": "K'Kree",
+      "solomani": "Solomani",
+      "swordworlds": "Sword Worlds",
+      "vargr": "Vargr",
+      "vegan": "Vegan",
+      "zhodani": "Zhodani"
+    },
     "button": {
       "import": "Import MTU Star System"
     },
     "menu": {
+      "title": "My Traveller Universe",
       "refreshFromMtu": "Refresh from MTU",
       "openImporter": "Open MTU importer"
+    },
+    "starmap": {
+      "title": "Starmap",
+      "frameTitle": "My Traveller Universe starmap",
+      "toggleSize": "Fill or restore window",
+      "reload": "Reload",
+      "openInBrowser": "Open in browser",
+      "badSlugGm": "The Campaign Slug is missing or invalid. Set it in Module Settings to use the starmap and the reference search.",
+      "badSlugPlayer": "My Traveller Universe has not been set up for this world. Ask your referee to set the campaign in Module Settings.",
+      "notReady": "This has not loaded. My Traveller Universe may be unavailable, or there may be no campaign called \"{slug}\". You can try again, or open it in your browser."
+    },
+    "reference": {
+      "title": "Reference",
+      "noKey": "Only the rulebooks that players may search are searched, because the MTU API key is not set. Enter it in Module Settings, then close Reference and open it again."
     },
     "library": {
       "usage": "Usage: /library <search term>",

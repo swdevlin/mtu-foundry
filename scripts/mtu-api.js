@@ -111,14 +111,16 @@ export async function fetchSubsector(campaignSlug, resourceId) {
 
 /* ── Library (rulebook) search URL / fetch ──────────────────── */
 
-export function buildLibrarySearchUrl(campaignSlug, term) {
+export function buildLibrarySearchUrl(campaignSlug, term, limit) {
   const url = new URL(`https://mytravelleruniverse.net/c/${campaignSlug}/api/rulebooks/search`);
   url.searchParams.set("q", term);
+  if (limit) url.searchParams.set("per_rulebook_limit", limit);
   return url.toString();
 }
 
-export async function fetchLibrarySearch(campaignSlug, term, includeAuth) {
-  const url = buildLibrarySearchUrl(campaignSlug, term);
+/** `limit` is the most matches to get in each rulebook, if not MTU's default. */
+export async function fetchLibrarySearch(campaignSlug, term, includeAuth, limit) {
+  const url = buildLibrarySearchUrl(campaignSlug, term, limit);
   const response = await fetch(url, {
     headers: buildHeaders({ includeAuth }),
     credentials: "omit",
