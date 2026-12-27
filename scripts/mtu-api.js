@@ -19,8 +19,15 @@ import { getApiKey } from "./api-key.js";
 
 const MODULE_ID = "my-traveller-universe";
 
-export function buildHeaders({ includeAuth = false } = {}) {
+/**
+ * MTU counts how the module is used by its version, and by the `action`: "import" or "refresh" for what a journal is made
+ * from. Nothing about Foundry's world or users is sent.
+ */
+export function buildHeaders({ includeAuth = false, action = null } = {}) {
   const headers = { Accept: "application/json" };
+  const version = game.modules?.get(MODULE_ID)?.version;
+  if (version) headers["X-MTU-Client"] = `foundry/${version}`;
+  if (action) headers["X-MTU-Action"] = action;
   if (includeAuth) {
     const apiKey = getApiKey();
     if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
@@ -48,10 +55,11 @@ export function buildStarSystemUrl(campaignSlug, resourceId) {
   return `https://mytravelleruniverse.net/c/${campaignSlug}/api/star_systems/${resourceId}`;
 }
 
-export async function fetchStarSystem(campaignSlug, resourceId) {
+/** `action` is what it is for: "import", "refresh", or none for a star system of a subsector, which is one import. */
+export async function fetchStarSystem(campaignSlug, resourceId, action = null) {
   const url = buildStarSystemUrl(campaignSlug, resourceId);
   const response = await fetch(url, {
-    headers: buildHeaders({ includeAuth: true }),
+    headers: buildHeaders({ includeAuth: true, action }),
     credentials: "omit",
   });
   if (!response.ok) throw new Error(game.i18n.format("MTU.error.fetchHttpError", { status: response.status, id: resourceId }));
@@ -102,7 +110,7 @@ export function buildSubsectorUrl(campaignSlug, resourceId) {
 export async function fetchSubsector(campaignSlug, resourceId) {
   const url = buildSubsectorUrl(campaignSlug, resourceId);
   const response = await fetch(url, {
-    headers: buildHeaders({ includeAuth: true }),
+    headers: buildHeaders({ includeAuth: true, action: "import" }),
     credentials: "omit",
   });
   if (!response.ok) throw new Error(game.i18n.format("MTU.error.fetchHttpError", { status: response.status, id: resourceId }));

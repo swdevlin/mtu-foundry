@@ -131,6 +131,7 @@ The API key used to be a world setting, which Foundry sends to every player. The
 - Requires access to MTU data
 - GM-only pages require a valid API key
 - Live pages and the starmap depend on MTU availability
+- MTU counts how often each campaign uses the module's features, and the module's version. The names of your Foundry world and its users are not sent
 
 ---
 

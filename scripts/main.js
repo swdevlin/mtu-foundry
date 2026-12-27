@@ -438,7 +438,7 @@ async function refreshMtuPage(page, app) {
   }
 
   try {
-    const system  = await fetchStarSystem(campaignSlug, resourceId);
+    const system  = await fetchStarSystem(campaignSlug, resourceId, "refresh");
     const content = await renderMtuContent(mode, system, campaignSlug);
 
     await page.update({
@@ -464,7 +464,7 @@ async function refreshMtuJournalEntry(entry) {
   }
 
   try {
-    const system = await fetchStarSystem(campaignSlug, resourceId);
+    const system = await fetchStarSystem(campaignSlug, resourceId, "refresh");
     await updateMtuJournalPages(entry, system, { campaignSlug, resourceId, updateSystemMap: false });
 
     entry.sheet?.render(true);
