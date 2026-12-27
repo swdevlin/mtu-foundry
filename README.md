@@ -27,6 +27,7 @@ It creates structured journal entries with both player-facing and GM-only views,
   - GM data (live, authenticated)
   - Player image
   - GM image (authenticated)
+- Shows the factions of a balkanised main world: a summary and their relationships for players, and full details with the largest nations for the GM
 - Adds **Import MTU** button to the Journal Directory
 - Adds right-click context options for:
   - Refreshing entries from MTU

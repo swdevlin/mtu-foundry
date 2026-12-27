@@ -81,11 +81,11 @@
         },
         "playerPage": {
           "label": "Main World — Player page",
-          "notes": "Planetary profile and location for the main world. Visible to all players."
+          "notes": "Planetary profile and location for the main world, and a summary of its factions if it is balkanised. Visible to all players."
         },
         "gmPage": {
           "label": "Main World — GM page",
-          "notes": "Full main world detail: orbital, starport, economics, population, government, law, and tech level. GM-only."
+          "notes": "Full main world detail: orbital, starport, economics, population, government, law, tech level, and any factions and nations. GM-only."
         },
         "worldMapPage": {
           "label": "Main World — Map",
@@ -154,6 +154,10 @@
       "government": "Government",
       "lawLevel": "Law Level",
       "techLevel": "Tech Level",
+      "factions": "Factions",
+      "factionRelationships": "Relationships",
+      "factionDetails": "Faction Details",
+      "culture": "Culture",
       "starSystem":     "Star System",
       "systemSummary":  "System Summary",
       "systemContents": "System Contents",
@@ -169,6 +173,12 @@
     "jumpShadow": {
       "distanceToClear": "Distance to Clear:",
       "shadowSource": "Shadow Source:"
+    },
+    "factions": {
+      "hostsStarport": "starport",
+      "largestNations": "The {listed} largest of {count} nations.",
+      "surveyRecords": "Survey Records",
+      "classifiedRecords": "Classified Records"
     },
     "transit": {
       "subtitle":    "M-drive transit times between all system bodies",
@@ -280,6 +290,13 @@
       "deathPenalty": "Death Penalty",
       "presumedInnocence": "Presumed Innocence",
       "econometricInfractionsAdmin": "Econometric Infractions Admin.",
+      "faction": "Faction",
+      "nation": "Nation",
+      "nations": "Nations",
+      "factionProfile": "Profile",
+      "strength": "Strength",
+      "populationShare": "Share of World",
+      "lowCommonTechLevel": "Lowest Common TL",
       "era": "Era",
       "electronics": "Electronics",
       "energy": "Energy",

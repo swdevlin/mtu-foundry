@@ -460,6 +460,192 @@ function tlEntry(sub) {
   return sub.description != null ? `${sub.code} — ${sub.description}` : String(sub.code);
 }
 
+/* ── Government, law and technology: of a world, or of a faction ── */
+
+function governmentRows(government) {
+  const g = government ?? {};
+  const govType = g.type ?? GOVERNMENT[g.code] ?? "—";
+  const s = g.structure ?? {};
+  const c = g.characteristics ?? {};
+  return [
+    { label: "MTU.label.government",           value: g.code != null ? `${g.code} — ${govType}` : "—" },
+    { label: "MTU.label.description",          value: g.description ?? govType },
+    { label: "MTU.label.judicialStructure",    value: govStructEntry(s.judicial) },
+    { label: "MTU.label.executiveStructure",   value: govStructEntry(s.executive) },
+    { label: "MTU.label.legislativeStructure", value: govStructEntry(s.legislative) },
+    { label: "MTU.label.authority",            value: govCodeEntry(c.authority      ?? g.authority,      GOV_AUTHORITY) },
+    { label: "MTU.label.centralisation",       value: govCodeEntry(c.centralisation ?? g.centralisation, GOV_CENTRALISATION) },
+  ];
+}
+
+// MTU's own text first: the tables here do not have every code.
+function lawLabel(lawLevel) {
+  return lawLevel?.sub_classifications?.weapons_and_armour?.description ?? LAW_WEAPONS[lawLevel?.code] ?? "—";
+}
+
+// A world has these at the top level as well, a faction only in the two groups.
+function lawRows(lawLevel) {
+  const l = lawLevel ?? {};
+  const law  = (key) => l[key] ?? l.sub_classifications?.[key]?.code ?? "—";
+  const described = (key, lookup) => {
+    const code = l[key] ?? l.characteristics?.[key]?.code;
+    return code ? `${code} — ${l.characteristics?.[key]?.description ?? lookup[code] ?? "—"}` : "—";
+  };
+  const flag = (key) => (l[key] ?? l.characteristics?.[key]?.value) ? yes() : no();
+  return [
+    { label: "MTU.label.lawLevel",                    value: l.code != null ? `${l.code} — ${lawLabel(l)}` : "—" },
+    { label: "MTU.label.weaponsArmour",               value: lawLabel(l) },
+    { label: "MTU.label.criminalLaw",                 value: law("criminal_law") },
+    { label: "MTU.label.economicLaw",                 value: law("economic_law") },
+    { label: "MTU.label.privateLaw",                  value: law("private_law") },
+    { label: "MTU.label.personalRights",              value: law("personal_rights") },
+    { label: "MTU.label.lawUniformity",               value: described("uniformity", LAW_UNIFORMITY) },
+    { label: "MTU.label.judicialSystem",              value: described("judicial_system", JUDICIAL_SYSTEM) },
+    { label: "MTU.label.deathPenalty",                value: flag("death_penalty") },
+    { label: "MTU.label.presumedInnocence",           value: flag("presumed_innocence") },
+    { label: "MTU.label.econometricInfractionsAdmin", value: flag("econometric_infractions_administrative") },
+  ];
+}
+
+function techRows(techLevel) {
+  const tl = techLevel ?? {};
+  return [
+    { label: "MTU.label.techLevel",        value: tl.code != null ? `${tl.code} — ${tl.descriptor ?? "—"}` : "—" },
+    { label: "MTU.label.electronics",      value: tlEntry(tl.electronics) },
+    { label: "MTU.label.energy",           value: tlEntry(tl.energy) },
+    { label: "MTU.label.land",             value: tlEntry(tl.land) },
+    { label: "MTU.label.sea",              value: tlEntry(tl.sea) },
+    { label: "MTU.label.air",              value: tlEntry(tl.air) },
+    { label: "MTU.label.space",            value: tlEntry(tl.space) },
+    { label: "MTU.label.personalMilitary", value: tlEntry(tl.personal_military) },
+    { label: "MTU.label.heavyMilitary",    value: tlEntry(tl.heavy_military) },
+    { label: "MTU.label.manufacturing",    value: tlEntry(tl.manufacturing) },
+    { label: "MTU.label.medical",          value: tlEntry(tl.medical) },
+    { label: "MTU.label.environmental",    value: tlEntry(tl.environmental) },
+  ];
+}
+
+/* ── Factions and nations of a balkanised world ─────────────── */
+
+function count(n) {
+  return n != null ? Number(n).toLocaleString() : "—";
+}
+
+function share(fraction) {
+  if (fraction == null) return "—";
+  return fraction > 0 && fraction < 0.001 ? "< 0.1%" : `${fmt(fraction * 100, 1)}%`;
+}
+
+function gwp(value) {
+  return value != null ? formatGwp(Math.round(value)) : "—";
+}
+
+/**
+ * The factions of a balkanised world (Government 7), or null for any other world, or one whose factions have not been
+ * generated. The player page has a summary of each faction and how they regard each other. The GM's also has their
+ * details, side by side, their nations, the notes and the Classified Records.
+ */
+export function buildFactions(government, { gm = false } = {}) {
+  const factions = government?.factions ?? [];
+  if (!factions.length) return null;
+
+  const names = new Map(factions.map((faction) => [faction.designation, faction.display_name]));
+  const nameOf = (designation) => names.get(designation) ?? designation;
+
+  const data = {
+    summary: factions.map((faction) => ({
+      name:          faction.display_name,
+      hostsStarport: faction.hosts_starport,
+      government:    faction.government?.code != null
+        ? `${faction.government.code} — ${faction.government.type ?? GOVERNMENT[faction.government.code] ?? "—"}`
+        : "—",
+      lawLevel:      faction.law_level?.code ?? "—",
+      techLevel:     faction.tech_level?.code ?? "—",
+      population:    count(faction.population?.count),
+      share:         share(faction.population?.share),
+      nations:       faction.nation_count,
+    })),
+    relationships: (government.relationships ?? []).map((relationship) => ({
+      factions:    relationship.factions.map(nameOf).join(" / "),
+      label:       `${relationship.code} — ${relationship.label}`,
+      description: relationship.description,
+      notes:       gm ? relationship.notes : null,
+    })),
+    records: factions.flatMap((faction) => [faction, ...(gm ? faction.nations ?? [] : [])])
+      .map((owner) => ({
+        name:       owner.display_name,
+        survey:     owner.survey_records_html,
+        classified: gm ? owner.classified_records_html : null,
+      }))
+      .filter(({ survey, classified }) => survey || classified),
+  };
+  if (!gm) return data;
+
+  return {
+    ...data,
+    details: compareFactions(factions),
+    nations: factions.map((faction) => ({
+      faction: faction.display_name,
+      // MTU lists only the largest nations of a faction, which can have hundreds.
+      listed:  (faction.nations ?? []).length < faction.nation_count
+        ? game.i18n.format("MTU.factions.largestNations", { listed: faction.nations?.length ?? 0, count: count(faction.nation_count) })
+        : null,
+      rows: (faction.nations ?? []).map((nation) => ({
+        designation:      nation.designation,
+        name:             nation.display_name,
+        hostsStarport:    nation.hosts_starport,
+        population:       count(nation.population),
+        share:            share(nation.population_share),
+        techLevel:        nation.tech_level ?? "—",
+        lowTechLevel:     nation.low_common_tech_level ?? "—",
+        perCapitaGwp:     gwp(nation.per_capita_gwp),
+        developmentScore: nation.development_score != null ? fmt(nation.development_score) : "—",
+      })),
+    })),
+  };
+}
+
+// Groups of rows with a value for each faction, so that they can be compared.
+function compareFactions(factions) {
+  const group = (label, rowsOf) => {
+    const columns = factions.map(rowsOf);
+    return {
+      label,
+      rows: columns[0].map((row, index) => ({ label: row.label, values: columns.map((rows) => rows[index].value) })),
+    };
+  };
+  const traits = [...new Set(factions.flatMap((faction) => (faction.culture?.traits ?? []).map(({ label }) => label.toLowerCase())))];
+
+  return [
+    group("MTU.section.population", (faction) => {
+      const p = faction.population ?? {};
+      return [
+        { label: "MTU.label.factionProfile",      value: faction.profile },
+        { label: "MTU.label.strength",            value: faction.strength?.description ?? "—" },
+        { label: "MTU.label.population",          value: p.code != null ? `${p.code} — ${count(p.count)}` : "—" },
+        { label: "MTU.label.populationShare",     value: share(p.share) },
+        { label: "MTU.label.majorCities",         value: count(p.major_cities) },
+        { label: "MTU.label.majorCityPopulation", value: count(p.major_city_population) },
+      ];
+    }),
+    group("MTU.section.economics", ({ economics }) => [
+      { label: "MTU.label.perCapitaGwp",     value: gwp(economics?.per_capita_gwp) },
+      { label: "MTU.label.totalGwp",         value: gwp(economics?.total_gwp) },
+      { label: "MTU.label.inequalityRating", value: economics?.inequality_rating ?? "—" },
+      { label: "MTU.label.developmentScore", value: economics?.development_score != null ? fmt(economics.development_score) : "—" },
+    ]),
+    ...(traits.length ? [group("MTU.section.culture", ({ culture }) =>
+      traits.map((name) => ({ label: `MTU.label.${name}`, value: cultureTrait(culture, name) })))] : []),
+    group("MTU.section.government", (faction) =>
+      governmentRows(faction.government).filter(({ label }) => label !== "MTU.label.description")),
+    group("MTU.section.lawLevel", (faction) => lawRows(faction.law_level)),
+    group("MTU.section.techLevel", (faction) => [
+      ...techRows(faction.tech_level),
+      { label: "MTU.label.lowCommonTechLevel", value: faction.low_common_tech_level ?? "—" },
+    ]),
+  ];
+}
+
 export function buildPlayerData(payload) {
   const sp       = payload.starport ?? {};
   const spLookup = STARPORT[payload.starport_code] ?? {};
@@ -478,7 +664,7 @@ export function buildPlayerData(payload) {
   const govCode = payload.government?.code;
   const gov     = payload.government?.type ?? GOVERNMENT[govCode] ?? "—";
   const lawCode = payload.law_level?.code;
-  const law     = LAW_WEAPONS[lawCode] ?? "—";
+  const law     = lawLabel(payload.law_level);
 
   const tl = payload.tech_level ?? {};
 
@@ -503,6 +689,7 @@ export function buildPlayerData(payload) {
     ],
     jumpShadow: buildJumpShadowTimes(payload),
     starportCapacity: buildStarportCapacity(payload.starport_capacity),
+    factions: buildFactions(payload.government),
     location: {
       orbiting:   payload.orbiting_name ?? "—",
       starSystem: payload.star_system_name ?? "—",
@@ -677,53 +864,10 @@ export function buildGmData(payload, campaignSlug) {
       ];
     })(),
 
-    government: (() => {
-      const g = payload.government ?? {};
-      const govType = g.type ?? GOVERNMENT[g.code] ?? "—";
-      const s = g.structure ?? {};
-      return [
-        { label: "MTU.label.government",           value: g.code != null ? `${g.code} — ${govType}` : "—" },
-        { label: "MTU.label.description",          value: g.description ?? govType },
-        { label: "MTU.label.judicialStructure",    value: govStructEntry(s.judicial) },
-        { label: "MTU.label.executiveStructure",   value: govStructEntry(s.executive) },
-        { label: "MTU.label.legislativeStructure", value: govStructEntry(s.legislative) },
-        { label: "MTU.label.authority",            value: govCodeEntry(g.authority,      GOV_AUTHORITY) },
-        { label: "MTU.label.centralisation",       value: govCodeEntry(g.centralisation, GOV_CENTRALISATION) },
-      ];
-    })(),
-
-    lawLevel: (() => {
-      const l = payload.law_level ?? {};
-      const lawLabel = LAW_WEAPONS[l.code] ?? "—";
-      return [
-        { label: "MTU.label.lawLevel",                    value: l.code != null ? `${l.code} — ${lawLabel}` : "—" },
-        { label: "MTU.label.weaponsArmour",               value: lawLabel },
-        { label: "MTU.label.criminalLaw",                 value: l.criminal_law ?? "—" },
-        { label: "MTU.label.economicLaw",                 value: l.economic_law ?? "—" },
-        { label: "MTU.label.privateLaw",                  value: l.private_law ?? "—" },
-        { label: "MTU.label.personalRights",              value: l.personal_rights ?? "—" },
-        { label: "MTU.label.lawUniformity",               value: l.uniformity ? `${l.uniformity} — ${LAW_UNIFORMITY[l.uniformity] ?? "—"}` : "—" },
-        { label: "MTU.label.judicialSystem",              value: l.judicial_system ? `${l.judicial_system} — ${JUDICIAL_SYSTEM[l.judicial_system] ?? "—"}` : "—" },
-        { label: "MTU.label.deathPenalty",                value: l.death_penalty ? yes() : no() },
-        { label: "MTU.label.presumedInnocence",           value: l.presumed_innocence ? yes() : no() },
-        { label: "MTU.label.econometricInfractionsAdmin", value: l.econometric_infractions_administrative ? yes() : no() },
-      ];
-    })(),
-
-    techLevel: [
-      { label: "MTU.label.techLevel",        value: tl.code != null ? `${tl.code} — ${tl.descriptor ?? "—"}` : "—" },
-      { label: "MTU.label.electronics",      value: tlEntry(tl.electronics) },
-      { label: "MTU.label.energy",           value: tlEntry(tl.energy) },
-      { label: "MTU.label.land",             value: tlEntry(tl.land) },
-      { label: "MTU.label.sea",              value: tlEntry(tl.sea) },
-      { label: "MTU.label.air",              value: tlEntry(tl.air) },
-      { label: "MTU.label.space",            value: tlEntry(tl.space) },
-      { label: "MTU.label.personalMilitary", value: tlEntry(tl.personal_military) },
-      { label: "MTU.label.heavyMilitary",    value: tlEntry(tl.heavy_military) },
-      { label: "MTU.label.manufacturing",    value: tlEntry(tl.manufacturing) },
-      { label: "MTU.label.medical",          value: tlEntry(tl.medical) },
-      { label: "MTU.label.environmental",    value: tlEntry(tl.environmental) },
-    ],
+    government: governmentRows(payload.government),
+    lawLevel:   lawRows(payload.law_level),
+    techLevel:  techRows(tl),
+    factions:   buildFactions(payload.government, { gm: true }),
   };
 }
 

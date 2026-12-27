@@ -72,6 +72,23 @@
   background: transparent;
 }
 
+/* ── Factions of a balkanised world ─────────────────────────── */
+
+.mtu-factions {
+  overflow-x: auto;
+  margin-bottom: 0.75rem;
+}
+
+.mtu-factions th,
+.mtu-factions td {
+  padding: 0.2rem 0.5rem;
+  vertical-align: top;
+}
+
+.mtu-factions-group {
+  font-size: 1.1em;
+}
+
 /* ── Library search results ─────────────────────────────────── */
 
 .mtu-library-group {
