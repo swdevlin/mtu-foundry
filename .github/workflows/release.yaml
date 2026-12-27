@@ -40,6 +40,7 @@ jobs:
           mkdir -p dist
           zip -r "dist/my-traveller-universe.zip" \
             module.json \
+            assets/icons \
             scripts \
             styles \
             templates \

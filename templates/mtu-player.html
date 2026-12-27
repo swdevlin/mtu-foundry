@@ -31,6 +31,59 @@
   </table>
   {{/if}}
 
+  {{#if factions}}
+  <h2>{{localize "MTU.section.factions"}}</h2>
+  <div class="mtu-factions">
+  <table>
+    <thead>
+      <tr>
+        <th class="mtu-left">{{localize "MTU.label.faction"}}</th>
+        <th class="mtu-left">{{localize "MTU.label.government"}}</th>
+        <th>{{localize "MTU.label.lawLevel"}}</th>
+        <th>{{localize "MTU.label.techLevel"}}</th>
+        <th class="mtu-right">{{localize "MTU.label.population"}}</th>
+        <th class="mtu-right">{{localize "MTU.label.populationShare"}}</th>
+        <th class="mtu-right">{{localize "MTU.label.nations"}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each factions.summary}}
+      <tr>
+        <th class="mtu-left">{{this.name}}{{#if this.hostsStarport}} <em>({{localize "MTU.factions.hostsStarport"}})</em>{{/if}}</th>
+        <td>{{this.government}}</td>
+        <td class="mtu-center">{{this.lawLevel}}</td>
+        <td class="mtu-center">{{this.techLevel}}</td>
+        <td class="mtu-right">{{this.population}}</td>
+        <td class="mtu-right">{{this.share}}</td>
+        <td class="mtu-right">{{this.nations}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  </div>
+
+  {{#if factions.relationships}}
+  <h3>{{localize "MTU.section.factionRelationships"}}</h3>
+  <table class="mtu-no-borders">
+    <tbody>
+      {{#each factions.relationships}}
+      <tr>
+        <th class="mtu-left">{{this.factions}}</th>
+        <td><strong>{{this.label}}</strong><br>{{this.description}}{{#if this.notes}}<br>{{this.notes}}{{/if}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{/if}}
+
+  {{#each factions.records}}
+  {{#if this.survey}}
+  <h3>{{this.name}} — {{localize "MTU.factions.surveyRecords"}}</h3>
+  {{{this.survey}}}
+  {{/if}}
+  {{/each}}
+  {{/if}}
+
   <h2>{{localize "MTU.section.location"}}</h2>
   <table class="mtu-no-borders">
     <tbody>

@@ -3,7 +3,7 @@
     "settings": {
       "apiKey": {
         "name": "MTU API key",
-        "hint": "Bearer token used to authenticate requests to the MTU API. Set by the GM; used only for the GM's own requests, including /library searches run by the GM."
+        "hint": "Your campaign's API token, from its settings page in MTU. Kept only in this browser, for this world, and never shared with players. Enter it again in each browser you run the game from. Used for imports, refreshes and your own /library searches."
       },
       "defaultFolderName": {
         "name": "Default journal folder",
@@ -11,19 +11,72 @@
       },
       "campaignSlug": {
         "name": "Campaign slug",
-        "hint": "Used when importing by bare numeric ID. Overridden by the slug in any pasted URL."
+        "hint": "Used by the starmap, and when importing by bare numeric ID. Overridden by the slug in any pasted URL."
+      },
+      "starmapTheme": {
+        "name": "Starmap theme",
+        "hint": "The colours of the starmap and the windows it opens. Only for you, in this browser."
       },
       "mDrive": {
         "name": "Default M-drive rating",
         "hint": "Pre-fills the M-drive field in the import dialog. Automatically updated after each import."
       }
     },
+    "theme": {
+      "dark": "Dark",
+      "light": "Light",
+      "aslan": "Aslan",
+      "bwap": "Bwap",
+      "darrian": "Darrian",
+      "deepnight": "Deepnight",
+      "droyne": "Droyne",
+      "hiver": "Hiver",
+      "imperium": "Imperium",
+      "kkree": "K'Kree",
+      "solomani": "Solomani",
+      "swordworlds": "Sword Worlds",
+      "vargr": "Vargr",
+      "vegan": "Vegan",
+      "zhodani": "Zhodani"
+    },
     "button": {
       "import": "Import MTU Star System"
     },
     "menu": {
+      "title": "My Traveller Universe",
       "refreshFromMtu": "Refresh from MTU",
       "openImporter": "Open MTU importer"
+    },
+    "starmap": {
+      "title": "Starmap",
+      "frameTitle": "My Traveller Universe starmap",
+      "toggleSize": "Fill or restore window",
+      "reload": "Reload",
+      "openInBrowser": "Open in browser",
+      "badSlugGm": "The Campaign Slug is missing or invalid. Set it in Module Settings to use the starmap and the reference search.",
+      "badSlugPlayer": "My Traveller Universe has not been set up for this world. Ask your referee to set the campaign in Module Settings.",
+      "notReady": "This has not loaded. My Traveller Universe may be unavailable, or there may be no campaign called \"{slug}\". You can try again, or open it in your browser."
+    },
+    "reference": {
+      "title": "Reference",
+      "noKey": "Only the rulebooks that players may search are searched, because the MTU API key is not set. Enter it in Module Settings, then close Reference and open it again."
+    },
+    "update": {
+      "title": "My Traveller Universe updated",
+      "version": "Version {version}",
+      "allReleases": "All releases",
+      "changes": {
+        "starmap": "The campaign's MTU starmap now opens in a Foundry window, for the GM and players. It shows only what players may see.",
+        "starmapWindows": "Clicking a star, planet, belt, gas giant or moon opens it in a window of its own, and so does Travel Times.",
+        "starmapTheme": "Everyone can choose the starmap's colours, with Starmap theme in Module Settings.",
+        "reference": "Reference, in the same place as the starmap, searches the campaign's rulebooks in a window: all of them for a GM, and those that players may search for everyone else.",
+        "menu": "The MTU icon at the end of the scene controls has buttons to open the starmap, search the rulebooks and import star systems. It replaces the import button in the Journal tab.",
+        "importButton": "The starmap's side panel has a Journal button if the star system has a journal you may read. If it has none, GMs get an Import button.",
+        "apiKey": "The MTU API key is now kept only in the GM's browser. Players could have read the old one, so regenerate the API token in your MTU campaign settings and enter the new one in Module Settings.",
+        "factions": "The journal of a balkanised main world now has its factions, their relationships and, for GMs, their nations. Refresh a journal to add them.",
+        "cultureDms": "The culture DMs on the GM page were wrong and now match MTU. Refresh your journals to correct them.",
+        "updateMessage": "After an update, a message like this one tells GMs what changed."
+      }
     },
     "library": {
       "usage": "Usage: /library <search term>",
@@ -45,6 +98,8 @@
       "refreshFailed": "MTU refresh failed: {message}",
       "entryMissingMetadata": "This journal entry is missing MTU metadata.",
       "entryRefreshed": "MTU journal \"{name}\" refreshed.",
+      "apiKeyMoved": "The MTU API key was stored where players could read it. It is now kept only in this browser. Regenerate the API token in your MTU campaign settings, then enter the new one in Module Settings.",
+      "apiKeyMoveFailed": "The MTU API key is still stored where players can read it, because it could not be moved. Regenerate the API token in your MTU campaign settings, and see the browser console (F12) for details.",
       "gmOnly": "Only a GM can import MTU journals.",
       "fetchFailed": "Could not fetch MTU data: {message}",
       "entryCreated": "Created MTU journal \"{name}\".",
@@ -81,11 +136,11 @@
         },
         "playerPage": {
           "label": "Main World — Player page",
-          "notes": "Planetary profile and location for the main world. Visible to all players."
+          "notes": "Planetary profile and location for the main world, and a summary of its factions if it is balkanised. Visible to all players."
         },
         "gmPage": {
           "label": "Main World — GM page",
-          "notes": "Full main world detail: orbital, starport, economics, population, government, law, and tech level. GM-only."
+          "notes": "Full main world detail: orbital, starport, economics, population, government, law, tech level, and any factions and nations. GM-only."
         },
         "worldMapPage": {
           "label": "Main World — Map",
@@ -154,6 +209,10 @@
       "government": "Government",
       "lawLevel": "Law Level",
       "techLevel": "Tech Level",
+      "factions": "Factions",
+      "factionRelationships": "Relationships",
+      "factionDetails": "Faction Details",
+      "culture": "Culture",
       "starSystem":     "Star System",
       "systemSummary":  "System Summary",
       "systemContents": "System Contents",
@@ -169,6 +228,12 @@
     "jumpShadow": {
       "distanceToClear": "Distance to Clear:",
       "shadowSource": "Shadow Source:"
+    },
+    "factions": {
+      "hostsStarport": "starport",
+      "largestNations": "The {listed} largest of {count} nations.",
+      "surveyRecords": "Survey Records",
+      "classifiedRecords": "Classified Records"
     },
     "transit": {
       "subtitle":    "M-drive transit times between all system bodies",
@@ -280,6 +345,13 @@
       "deathPenalty": "Death Penalty",
       "presumedInnocence": "Presumed Innocence",
       "econometricInfractionsAdmin": "Econometric Infractions Admin.",
+      "faction": "Faction",
+      "nation": "Nation",
+      "nations": "Nations",
+      "factionProfile": "Profile",
+      "strength": "Strength",
+      "populationShare": "Share of World",
+      "lowCommonTechLevel": "Lowest Common TL",
       "era": "Era",
       "electronics": "Electronics",
       "energy": "Energy",

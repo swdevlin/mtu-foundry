@@ -1,14 +1,3 @@
-.mtu-header-controls {
-  display: flex;
-  gap: 0.25rem;
-  align-items: center;
-}
-
-.mtu-import-url {
-  white-space: nowrap;
-}
-
-
 /* ── Import dialog ──────────────────────────────────────────── */
 
 .mtu-import-form fieldset {
@@ -72,6 +61,23 @@
   background: transparent;
 }
 
+/* ── Factions of a balkanised world ─────────────────────────── */
+
+.mtu-factions {
+  overflow-x: auto;
+  margin-bottom: 0.75rem;
+}
+
+.mtu-factions th,
+.mtu-factions td {
+  padding: 0.2rem 0.5rem;
+  vertical-align: top;
+}
+
+.mtu-factions-group {
+  font-size: 1.1em;
+}
+
 /* ── Library search results ─────────────────────────────────── */
 
 .mtu-library-group {
@@ -106,4 +112,161 @@
   cursor: pointer;
   font-size: 0.85rem;
   color: var(--color-text-light-secondary);
+}
+
+/* ── MTU button and starmap windows ─────────────────────────── */
+
+/* A mask, so that the icon takes the colour that Foundry gives its own icons, hovered and pressed too. */
+.mtu-icon::before {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: middle;
+  background: currentColor;
+  -webkit-mask: url("../assets/icons/mtu.svg") center / contain no-repeat;
+  mask: url("../assets/icons/mtu.svg") center / contain no-repeat;
+}
+
+.mtu-menu-button {
+  cursor: pointer;
+}
+
+/* As large as Foundry's own icons look, which fill their box less evenly. */
+.ui-control.mtu-icon::before,
+.scene-control.mtu-icon::before {
+  width: 22px;
+  height: 22px;
+  margin: 0 -3px;
+}
+
+.mtu-menu {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #5c5f6b;
+  border-radius: 6px;
+  background: #14181f;
+  box-shadow: 0 4px 16px #000a;
+}
+
+.mtu-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #f0f0f0;
+  white-space: nowrap;
+}
+
+.mtu-menu button:hover,
+.mtu-menu button:focus {
+  background: #343a48;
+  box-shadow: none;
+  outline: none;
+}
+
+/* Foundry's handle is small and white, and cannot be seen over the scrollbar of the page beneath it. */
+.mtu-starmap .window-resize-handle {
+  inset: auto 0 0 auto;
+  width: 20px;
+  height: 20px;
+  filter: none;
+  border-top-left-radius: 6px;
+  background: linear-gradient(135deg, transparent 45%, #f0f0f0 45% 52%, transparent 52% 65%, #f0f0f0 65% 72%, transparent 72%) #343a48;
+}
+
+.mtu-starmap .window-resize-handle:hover {
+  background-color: #5c6478;
+}
+
+.mtu-starmap {
+  min-width: 320px;
+  min-height: 240px;
+}
+
+.mtu-starmap.minimized {
+  min-width: 0;
+  min-height: 0;
+}
+
+.mtu-starmap .window-content {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mtu-starmap-frame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.mtu-starmap-moving .mtu-starmap-frame {
+  pointer-events: none;
+}
+
+.mtu-starmap-help {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: #14181f;
+  color: #f0f0f0;
+  text-align: center;
+}
+
+.mtu-starmap-help[hidden] {
+  display: none;
+}
+
+.mtu-starmap-help p {
+  max-width: 40rem;
+  margin: 0;
+}
+
+.mtu-starmap-help-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.mtu-starmap-help-buttons button {
+  width: auto;
+  color: inherit;
+}
+
+/* ── Update message ─────────────────────────────────────────── */
+
+.mtu-update header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mtu-update header img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+}
+
+.mtu-update header h2 {
+  margin: 0;
+  border: 0;
 }

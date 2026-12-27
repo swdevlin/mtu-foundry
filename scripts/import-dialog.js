@@ -33,6 +33,7 @@ export class MtuImportDialog extends FormApplication {
 
   getData() {
     return {
+      sourceUrl:           this.object?.sourceUrl ?? "",
       defaultFolderName:   game.settings.get(MODULE_ID, "defaultFolderName"),
       mDrive:              game.settings.get(MODULE_ID, "mDrive"),
       createOverviewPage:          true,
@@ -123,7 +124,7 @@ export class MtuImportDialog extends FormApplication {
 
       let system;
       try {
-        system = await fetchStarSystem(parsed.campaignSlug, parsed.resourceId);
+        system = await fetchStarSystem(parsed.campaignSlug, parsed.resourceId, "import");
       } catch (err) {
         ui.notifications.error(game.i18n.format("MTU.notify.fetchFailed", { message: err.message }));
         return;

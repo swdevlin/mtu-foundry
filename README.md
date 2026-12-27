@@ -1,7 +1,7 @@
 # My Traveller Universe (MTU)
 
 [![Foundry v12+](https://img.shields.io/badge/foundry-v12%2B-informational)](#compatibility)
-[![Verified](https://img.shields.io/badge/verified-v13-brightgreen)](#compatibility)
+[![Verified](https://img.shields.io/badge/verified-v14-brightgreen)](#compatibility)
 [![Version](https://img.shields.io/github/v/release/swdevlin/mtu-foundry)](https://github.com/swdevlin/mtu-foundry/releases)
 [![License](https://img.shields.io/github/license/swdevlin/mtu-foundry)](LICENSE)
 
@@ -27,18 +27,21 @@ It creates structured journal entries with both player-facing and GM-only views,
   - GM data (live, authenticated)
   - Player image
   - GM image (authenticated)
-- Adds **Import MTU** button to the Journal Directory
+- Shows the factions of a balkanised main world: a summary and their relationships for players, and full details with the largest nations for the GM
+- Adds an **MTU** button to the scene controls, to open the starmap, search the rulebooks or import a star system
 - Adds right-click context options for:
   - Refreshing entries from MTU
   - Updating existing imports
 - Secure GM data access via API key
+- Tells GMs what changed in a chat message after an update
+- **Starmap** window showing the campaign's interactive MTU starmap to the referee and players
 
 ---
 
 ## Usage
 
-1. Open the **Journal Directory**
-2. Click **Import MTU**
+1. Click the MTU icon at the end of the scene controls on the left (GM only)
+2. Click **Import MTU Star System** (the dish)
 3. Paste either:
   - A full URL  
     `https://mytravelleruniverse.net/c/<campaign>/stellar_objects/<id>`
@@ -46,6 +49,42 @@ It creates structured journal entries with both player-facing and GM-only views,
 4. The module creates a journal entry with linked MTU content
 
 Imported entries are tagged, allowing future refresh without duplication.
+
+---
+
+## Starmap
+
+Click the MTU icon at the end of the scene controls on the left, then **Starmap** (the star), to open the campaign's MTU starmap in a window. Everyone can use it, without an MTU account or the API key. Foundry needs an open scene for its controls to work.
+
+- The window can be moved, resized and minimised. Its header menu has **Fill or restore window**, **Reload** and **Open in browser**.
+- Clicking **Starmap** again brings the open window forward.
+- Clicking a star opens its orbit map in a window of its own, and so does clicking a planet, belt, gas giant or moon for its details. **Travel Times** has its own window too. They stay open when the starmap is closed.
+- If a star system has been imported, its side panel has a **Journal** button that opens the journal, for everyone who may read it, even if it has been renamed or moved. If not, a GM has an **Import** button that opens the import dialog with the system filled in.
+- Everyone, including the referee, sees what players may see. To see referee data, open the starmap in a browser and sign in to MTU.
+- **Starmap theme** in the module settings sets its colours, and those of the windows it opens. Everyone chooses their own.
+- Macros can open it with `game.modules.get("my-traveller-universe").api.openStarmap()`.
+
+### Reference
+
+**Reference** (the book), next to **Starmap**, searches the campaign's rulebooks in a window of its own. Everyone can use it.
+
+- A GM searches all of the campaign's rulebooks. This uses the API key, so without one a GM gets what players do.
+- Players search those that the referee has made searchable by players in MTU's library.
+- The starmap's own **Reference** panel does the same.
+- Macros can open it with `game.modules.get("my-traveller-universe").api.openReference()`.
+
+### Setting it up
+
+The referee does this once for each Foundry world.
+
+1. In Foundry, open **Game Settings > Configure Settings > My Traveller Universe** and enter your **Campaign slug**. It is the part after `/c/` in the campaign's MTU address: `charted` in `https://mytravelleruniverse.net/c/charted`.
+2. To import journals as well, copy the **API Token** from MTU's Campaign Settings into **MTU API key** in the module settings. The starmap does not need it. The key stays in that browser and is not shared with players, so enter it in each browser you run the game from.
+
+### If it does not load
+
+After 20 seconds without an answer from the map, the window shows the likely reasons: MTU is unavailable, or the campaign slug is wrong.
+
+If the map forgets its position and layers, the browser is blocking storage for sites inside other sites. The map still works.
 
 ---
 
@@ -61,21 +100,35 @@ Because MTU protects GM-only images, those pages are rendered as live MTU-backed
 
 Install the module through Foundry’s **Install Module** interface using the module browser.
 
+Or paste this address into **Manifest URL** at the bottom of that window:
+
+```text
+https://github.com/swdevlin/mtu-foundry/releases/latest/download/module.json
+```
+
 ---
 
 ## Settings
 
 | Setting | Scope | Description |
 |--------|------|-------------|
-| MTU API Key | World | Used for authenticated GM-only requests |
+| MTU API Key | This browser | Used for authenticated GM-only requests. Listed only for a GM |
 | Default Journal Folder | World | Destination folder for imported entries |
+| Campaign slug | World | The MTU campaign shown by the starmap, and used when importing by ID |
+| Starmap theme | This browser | Colours of the starmap and its windows. For everyone, players included |
+
+---
+
+### Upgrading from 1.1 or earlier
+
+The API key used to be a world setting, which Foundry sends to every player. The first GM to open the world after the upgrade has it moved to their browser and deleted from the world. Players could have read the old key, so **regenerate the API token** in MTU's Campaign Settings and enter the new one. Any other GM enters it in their own browser.
 
 ---
 
 ## Compatibility
 
 - Minimum: Foundry VTT v12
-- Verified: Foundry VTT v13
+- Verified: Foundry VTT v12, v13 and v14
 
 ---
 
@@ -83,7 +136,8 @@ Install the module through Foundry’s **Install Module** interface using the mo
 
 - Requires access to MTU data
 - GM-only pages require a valid API key
-- Live pages depend on MTU availability
+- Live pages and the starmap depend on MTU availability
+- MTU counts how often each campaign uses the module's features, and the module's version. The names of your Foundry world and its users are not sent
 
 ---
 
