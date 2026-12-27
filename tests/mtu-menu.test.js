@@ -1,56 +1,14 @@
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { addMtuButtonV12, addMtuControl } from "../scripts/mtu-menu.js";
+import { addMtuControl, addMtuControlV12, registerMtuLayerV12 } from "../scripts/mtu-menu.js";
 
-// Only what the button and its menu need of an element.
-class FakeElement {
-  constructor(selector) { this.selector = selector; this.children = []; this.dataset = {}; this.attributes = {}; this.className = ""; this.style = {}; this.offsetHeight = 80; }
-  matches(selector) { return this.selector === selector; }
-  setAttribute(name, value) { this.attributes[name] = value; }
-  addEventListener(type, listener) { this[`on${type}`] = listener; }
-  append(...children) { this.children.push(...children); }
-  remove() { this.removed = true; }
-  contains(other) { return this === other; }
-  focus() { document.activeElement = this; }
-  getBoundingClientRect() { return { right: 48, top: 500 }; }
-  querySelector(selectors) {
-    for (const child of this.children) {
-      const names = [child.selector, ...child.className.split(" ").map((name) => `.${name}`)];
-      const found = selectors.split(", ").some((selector) => names.includes(selector)) ? child : child.querySelector(selectors);
-      if (found) return found;
-    }
-    return null;
-  }
-}
-
-let listeners;
 let ran;
 let commands;
 
 beforeEach(() => {
-  listeners = {};
   ran = [];
   commands = ["starmap", "import"].map((label) => ({ name: label, label, icon: "x", run: () => ran.push(label) }));
-  globalThis.game = { i18n: { localize: (key) => key } };
-  globalThis.document = { createElement: () => new FakeElement(), body: new FakeElement() };
-  globalThis.window = {
-    innerHeight: 540,
-    addEventListener: (type, listener) => { listeners[type] = listener; },
-    removeEventListener: (type) => { delete listeners[type]; },
-  };
 });
-
-function addButton() {
-  const root = new FakeElement();
-  const controls = new FakeElement(".main-controls");
-  root.append(controls);
-  addMtuButtonV12([root], commands);
-  addMtuButtonV12([root], commands);
-  assert.equal(controls.children.length, 1);
-  return controls.querySelector(".mtu-menu-button");
-}
-
-const openMenus = () => document.body.children.filter((menu) => !menu.removed);
 
 test("v13 and later get a control, after the others, with a button for each command", () => {
   const controls = { notes: { order: 9 }, tokens: { order: 1 } };
@@ -64,40 +22,27 @@ test("v13 and later get a control, after the others, with a button for each comm
   assert.deepEqual(ran, ["import"]);
 });
 
-test("v12 gets one button that opens a menu of the commands", () => {
-  addButton().onclick();
-  const [menu] = openMenus();
-  assert.equal(menu.children.length, 2);
-  assert.equal(menu.style.top, "460px", "kept on the screen");
-  assert.deepEqual(ran, []);
+test("v12 gets a control after the others, with a button for each command", () => {
+  const controls = [{ name: "token" }];
+  addMtuControlV12(controls, commands);
 
-  menu.children[1].onclick();
+  const [, mtu] = controls;
+  assert.equal(mtu.activeTool, "", "no button looks chosen");
+  assert.deepEqual(mtu.tools.map(({ name, button }) => [name, button]), [["starmap", true], ["import", true]]);
+
+  mtu.tools[1].onClick();
   assert.deepEqual(ran, ["import"]);
-  assert.equal(openMenus().length, 0);
-  assert.deepEqual(listeners, {});
 });
 
-test("the menu closes on a second click, a click elsewhere, a click in a frame and Escape", () => {
-  const button = addButton();
-  const key = { key: "Escape", preventDefault() {}, stopImmediatePropagation() {} };
-  for (const close of [
-    () => button.onclick(), () => listeners.pointerdown({ target: new FakeElement() }), () => listeners.blur(), () => listeners.keydown(key),
-  ]) {
-    button.onclick();
-    assert.equal(openMenus().length, 1);
-    close();
-    assert.equal(openMenus().length, 0);
-  }
-  assert.deepEqual(ran, []);
-});
+test("the v12 control has a canvas layer of the same name", () => {
+  globalThis.InteractionLayer = class { static get layerOptions() { return { zIndex: 0 }; } };
+  globalThis.foundry = { utils: { mergeObject: (a, b) => ({ ...a, ...b }) } };
+  globalThis.CONFIG = { Canvas: { layers: { tokens: {} } } };
+  const controls = [];
+  registerMtuLayerV12();
+  addMtuControlV12(controls, commands);
 
-test("a single command runs without a menu", () => {
-  commands = commands.slice(0, 1);
-  addButton().onclick();
-  assert.deepEqual(ran, ["starmap"]);
-  assert.equal(openMenus().length, 0);
-});
-
-test("adds no button without scene controls", () => {
-  assert.doesNotThrow(() => addMtuButtonV12([new FakeElement()], commands));
+  const { layerClass, group } = CONFIG.Canvas.layers[controls[0].layer];
+  assert.equal(layerClass.layerOptions.name, controls[0].layer);
+  assert.equal(group, "interface");
 });

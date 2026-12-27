@@ -32,7 +32,7 @@ All logic lives in `scripts/`. Files are loaded in this order (declared in `modu
 6. `starmap-theme.js` — each person's theme for the starmap windows, and the list of MTU's themes
 7. `import-system.js` — opening the import dialog, and finding the journal of a star system imported before
 8. `starmap-app.js` — Starmap, star and object windows (ApplicationV2 with an iframe on MTU)
-9. `mtu-menu.js` — MTU in the scene controls: a control with a button per command, or in v12 a button with a menu
+9. `mtu-menu.js` — MTU in the scene controls: a control with a button per command; v12 also needs an empty canvas layer for it
 10. `update-message.js` — chat message to the GMs after an update, and the list of changes in each version
 11. `main.js` — Foundry hook registration and UI wiring
 

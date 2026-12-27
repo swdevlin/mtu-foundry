@@ -13,7 +13,7 @@ import {
   normalizeBodyPayload,
 } from "./mtu-api.js";
 import { moveApiKeyOutOfWorld, registerApiKeySetting } from "./api-key.js";
-import { addMtuButtonV12, addMtuControl } from "./mtu-menu.js";
+import { addMtuControl, addMtuControlV12, registerMtuLayerV12 } from "./mtu-menu.js";
 import { openReference, openStarmap, updateStarmapTheme } from "./starmap-app.js";
 import { registerStarmapThemeSetting } from "./starmap-theme.js";
 import { announceUpdate, registerUpdateSetting } from "./update-message.js";
@@ -61,6 +61,8 @@ Hooks.once("init", () => {
 
   if (isV13Plus()) {
     patchV13JournalDirectoryContext();
+  } else {
+    registerMtuLayerV12();
   }
 });
 
@@ -95,10 +97,7 @@ function mtuCommands() {
 
 Hooks.on("getSceneControlButtons", (controls) => {
   if (isV13Plus()) addMtuControl(controls, mtuCommands());
-});
-
-Hooks.on("renderSceneControls", (_app, html) => {
-  if (!isV13Plus()) addMtuButtonV12(html, mtuCommands());
+  else addMtuControlV12(controls, mtuCommands());
 });
 
 // For macros: game.modules.get("my-traveller-universe").api.openStarmap(), or openReference()
