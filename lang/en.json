@@ -3,7 +3,7 @@
     "settings": {
       "apiKey": {
         "name": "API key",
-        "hint": "Your campaign's API token, from its settings page in MTU. Kept only in this browser, for this world, and never shared with players. Enter it again in each browser you run the game from. Used for imports, refreshes, and searching all of the rulebooks."
+        "hint": "Your campaign's API token, from its settings page in MTU. Kept only in this browser, for this world, and never shared with players. Enter it again in each browser you run the game from. Used for the referee's view of the starmap, imports, refreshes, and searching all of the rulebooks."
       },
       "defaultFolderName": {
         "name": "Default journal folder",
@@ -17,10 +17,18 @@
         "name": "Starmap theme",
         "hint": "The colours of the starmap and the windows it opens. Only for you, in this browser."
       },
+      "starmapViewer": {
+        "name": "Starmap view",
+        "hint": "What your starmap shows: everything, or only what players may see, for when you share your screen. The referee's view needs the API key. Only for you, in this browser."
+      },
       "mDrive": {
         "name": "Default M-drive rating",
         "hint": "Pre-fills the M-drive field in the import dialog. Automatically updated after each import."
       }
+    },
+    "starmapViewer": {
+      "referee": "Referee view",
+      "player": "Player view"
     },
     "theme": {
       "dark": "Dark",
@@ -53,6 +61,11 @@
       "toggleSize": "Fill or restore window",
       "reload": "Reload",
       "openInBrowser": "Open in browser",
+      "toggleViewer": "Switch referee / player view",
+      "playerViewTitle": "{name} (player view)",
+      "noKey": "The starmap shows only what players may see, because the MTU API key is not set. Enter it in Module Settings.",
+      "keyRefused": "The starmap shows only what players may see, because My Traveller Universe did not accept the API key. Copy the campaign's current API token from its settings in MTU to Module Settings.",
+      "keyUnchecked": "The starmap shows only what players may see, because the API key could not be checked with My Traveller Universe. Use Reload in the window's menu to try again.",
       "badSlugGm": "The Campaign Slug is missing or invalid. Set it in Module Settings to use the starmap and the reference search.",
       "badSlugPlayer": "My Traveller Universe has not been set up for this world. Ask your referee to set the campaign in Module Settings.",
       "notReady": "This has not loaded. My Traveller Universe may be unavailable, or there may be no campaign called \"{slug}\". You can try again, or open it in your browser."

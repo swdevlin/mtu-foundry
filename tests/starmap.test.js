@@ -5,7 +5,7 @@ import { buildStarmapUrl, isValidCampaignSlug, MTU_ORIGIN, parseStarmapView, par
 
 globalThis.FormApplication = class {}; // the import dialog extends it
 globalThis.Hooks = { on() {}, off() {} };
-const { openReference, openStarmap } = await import("../scripts/starmap-app.js");
+const { openReference, openStarmap, updateStarmapViewer } = await import("../scripts/starmap-app.js");
 
 let settings;
 let windows;
@@ -24,11 +24,12 @@ class FakeApplication {
   async render() { this.rendered = true; return this; }
   async maximize() { this.minimized = false; this.calls.push("maximize"); }
   bringToFront() { this.calls.push("bringToFront"); }
+  _getHeaderControls() { return [{ action: "reload" }]; }
   async close() { this.rendered = false; this._onClose({}); }
 }
 
 beforeEach(() => {
-  settings = { campaignSlug: "charted", "apiKey-world": "secret-key" };
+  settings = { campaignSlug: "charted", "apiKey-world": "secret-key", starmapViewer: "referee" };
   windows = [];
   warnings = [];
   globalThis.window = { innerWidth: 1000, innerHeight: 600, addEventListener() {}, removeEventListener() {} };
@@ -169,7 +170,7 @@ async function searchFromPage(query) {
   return { url: frame.src, replies };
 }
 
-test("searches with the API key for a GM, and never lets the page see the key", async (t) => {
+test("searches with the API key for a GM, and does not give the reference page the key", async (t) => {
   const groups = [{ rulebook: { title: "Referee's book" } }];
   const fetched = t.mock.method(globalThis, "fetch", async () => ({ ok: true, json: async () => groups }));
   game.user.isGM = true;
@@ -182,6 +183,82 @@ test("searches with the API key for a GM, and never lets the page see the key", 
   assert.match(url, /search=host/);
   assert.deepEqual(replies, [{ data: { type: "starmap.searchResults", version: 1, groups }, origin: MTU_ORIGIN }]);
   assert.doesNotMatch(url + JSON.stringify(replies), /secret-key/);
+});
+
+// Shows the starmap with a stand-in for its frame, and lets the page send messages.
+async function startStarmap() {
+  const sent = [];
+  const element = () => ({
+    dataset: {}, classList: { add() {}, remove() {} }, setAttribute() {}, append() {}, addEventListener() {},
+    contentWindow: { postMessage: (data, origin) => sent.push({ data, origin }) },
+  });
+  let onMessage;
+  globalThis.document = { createElement: element };
+  window.addEventListener = (type, listener) => { if (type === "message") onMessage = listener; };
+
+  const app = await openStarmap();
+  app.element = element();
+  const [frame] = await app._renderHTML();
+  app._onFirstRender({}, {});
+  const post = (data, origin = MTU_ORIGIN) => onMessage({ source: frame.contentWindow, origin, data: { version: 1, ...data } });
+  const keys = () => sent.filter(({ data }) => data.type === "starmap.apiKey");
+  return { app, frame, post, keys };
+}
+
+test("gives the starmap the API key for a GM, in a message to MTU only", async () => {
+  game.user.isGM = true;
+  const { app, frame, post, keys } = await startStarmap();
+
+  assert.match(frame.src, /[?&]referee=host/);
+  assert.doesNotMatch(frame.src, /secret-key/);
+  post({ type: "starmap.needApiKey" }, "https://evil.example");
+  assert.deepEqual(keys(), []);
+  post({ type: "starmap.needApiKey" });
+  assert.deepEqual(keys(), [{ data: { type: "starmap.apiKey", version: 1, apiKey: "secret-key" }, origin: MTU_ORIGIN }]);
+
+  post({ type: "starmap.ready", referee: true });
+  assert.equal(app.title, "MTU.starmap.title");
+  assert.deepEqual(warnings, []);
+});
+
+test("never gives a player's starmap the API key", async () => {
+  const { app, frame, post, keys } = await startStarmap();
+  post({ type: "starmap.needApiKey" });
+  post({ type: "starmap.ready", referee: false });
+
+  assert.doesNotMatch(frame.src, /referee=/);
+  assert.equal(keys()[0].data.apiKey, null);
+  assert.equal(app.title, "MTU.starmap.title");
+  assert.deepEqual(app._getHeaderControls().map(({ action }) => action), ["reload"]);
+  assert.deepEqual(warnings, []);
+});
+
+test("a GM can switch to the player view, which gets no key and says so in the title", async () => {
+  game.user.isGM = true;
+  const { app, frame, post, keys } = await startStarmap();
+  assert.deepEqual(app._getHeaderControls().map(({ action }) => action), ["reload", "toggleViewer"]);
+
+  settings.starmapViewer = "player";
+  updateStarmapViewer();
+  assert.doesNotMatch(frame.src, /referee=|search=/);
+  post({ type: "starmap.needApiKey" });
+  post({ type: "starmap.ready", referee: false });
+
+  assert.equal(keys()[0].data.apiKey, null);
+  assert.equal(app.title, "MTU.starmap.playerViewTitle");
+  assert.deepEqual(warnings, []);
+});
+
+test("tells a GM why the starmap is a player's: no key, or one that MTU refused or could not check", async () => {
+  game.user.isGM = true;
+  const { post } = await startStarmap();
+  post({ type: "starmap.ready", referee: false, refereeProblem: "refused" });
+  post({ type: "starmap.ready", referee: false, refereeProblem: "unchecked" });
+  assert.deepEqual(warnings, ["MTU.starmap.keyRefused", "MTU.starmap.keyUnchecked"]);
+
+  settings["apiKey-world"] = "";
+  await openStarmap();
+  assert.deepEqual(warnings.slice(2), ["MTU.starmap.noKey"]);
 });
 
 test("does no search for a player, and says when a GM's fails", async (t) => {

@@ -14,8 +14,9 @@ import {
 } from "./mtu-api.js";
 import { moveApiKeyOutOfWorld, registerApiKeySetting } from "./api-key.js";
 import { addMtuControl, addMtuControlV12, registerMtuLayerV12 } from "./mtu-menu.js";
-import { openReference, openStarmap, updateStarmapTheme } from "./starmap-app.js";
+import { openReference, openStarmap, updateStarmapTheme, updateStarmapViewer } from "./starmap-app.js";
 import { registerStarmapThemeSetting } from "./starmap-theme.js";
+import { registerStarmapViewerSetting } from "./starmap-viewer.js";
 import { announceUpdate, registerUpdateSetting } from "./update-message.js";
 
 function isV13Plus() {
@@ -70,7 +71,10 @@ Hooks.once("init", () => {
 /* API key                          */
 /* -------------------------------- */
 
-Hooks.once("setup", registerApiKeySetting);
+Hooks.once("setup", () => {
+  registerApiKeySetting(updateStarmapViewer);
+  registerStarmapViewerSetting(updateStarmapViewer);
+});
 Hooks.once("ready", moveApiKeyOutOfWorld);
 
 /* -------------------------------- */

@@ -2,6 +2,7 @@ import { getApiKey } from "./api-key.js";
 import { fetchLibrarySearch } from "./mtu-api.js";
 import { journalState, openSystemJournal } from "./import-system.js";
 import { getStarmapTheme } from "./starmap-theme.js";
+import { showsRefereeView, toggleStarmapViewer, wantsRefereeView } from "./starmap-viewer.js";
 import { buildStarmapUrl, MTU_ORIGIN, parseStarmapView, parseSystemId, readStarmapMessage, REFERENCE_VIEW } from "./starmap-url.js";
 
 const MODULE_ID = "my-traveller-universe";
@@ -31,7 +32,7 @@ const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-
 
 const JOURNAL_HOOKS = ["createJournalEntry", "updateJournalEntry", "deleteJournalEntry"];
 
-// The page searches as a player. For a GM this module does it with the API key, which the page is never given.
+// The page of the reference search has no API key. For a GM this module does the search, with the key.
 function searchesAsGm() {
   return !!game.user?.isGM && !!getApiKey();
 }
@@ -85,6 +86,7 @@ function getStarmapWindowClass() {
         toggleSize: function () { this.toggleSize(); },
         reload: function () { this.reload(); },
         openInBrowser: function () { this.openInBrowser(); },
+        toggleViewer: function () { toggleStarmapViewer(); },
       },
     };
 
@@ -97,6 +99,7 @@ function getStarmapWindowClass() {
     #readyTimer = null;
     #restorePosition = null;
     #fullPosition = null;
+    #showsPlayerView = false;
 
     constructor({ campaignSlug, view = null, ...options }) {
       super(options);
@@ -105,7 +108,28 @@ function getStarmapWindowClass() {
     }
 
     get title() {
-      return this.#name ?? game.i18n.localize("MTU.starmap.title");
+      const name = this.#name ?? game.i18n.localize("MTU.starmap.title");
+      return this.#showsPlayerView ? game.i18n.format("MTU.starmap.playerViewTitle", { name }) : name;
+    }
+
+    // The reference search is not part of the map: a GM's always finds everything.
+    get #isReference() {
+      return this.#view?.view === REFERENCE_VIEW.view;
+    }
+
+    get #isReferees() {
+      return !this.#isReference && showsRefereeView();
+    }
+
+    // In the referee's view the page's own search has the key. In the player view it must find what players find.
+    get #searchesAsGm() {
+      return this.#isReference && searchesAsGm();
+    }
+
+    _getHeaderControls() {
+      const controls = super._getHeaderControls();
+      if (!game.user?.isGM || this.#isReference) return controls;
+      return [...controls, { icon: "fa-solid fa-user-secret", label: "MTU.starmap.toggleViewer", action: "toggleViewer" }];
     }
 
     get campaignSlug() {
@@ -194,6 +218,11 @@ function getStarmapWindowClass() {
           this.#help.hidden = true;
           // It may have been changed while the page loaded.
           this.sendTheme();
+          this.#showViewer(data.referee === true, data.refereeProblem);
+          break;
+        // The page asks before it starts. The message can only be read by a page of MTU, which issued the key.
+        case "starmap.needApiKey":
+          this.#send("starmap.apiKey", { apiKey: this.#isReferees ? getApiKey() : null });
           break;
         case "starmap.focus":
           this.#raise();
@@ -231,7 +260,7 @@ function getStarmapWindowClass() {
     };
 
     async #search(query) {
-      if (typeof query !== "string" || !searchesAsGm()) return this.#send("starmap.searchResults", { groups: null });
+      if (typeof query !== "string" || !this.#searchesAsGm) return this.#send("starmap.searchResults", { groups: null });
 
       let groups = null;
       try {
@@ -253,8 +282,26 @@ function getStarmapWindowClass() {
     #setName(name) {
       if (!this.#view || typeof name !== "string") return;
       this.#name = name;
-      // Rendering just the frame of the application updates its title.
-      this.render({ window: { title: name } });
+      this.#updateTitle();
+    }
+
+    // Rendering just the frame of the application updates its title.
+    #updateTitle() {
+      this.render({ window: { title: this.title } });
+    }
+
+    // Says in the title when a GM sees what players see, and why if it is not what they chose.
+    #showViewer(isReferee, problem) {
+      if (!game.user?.isGM || this.#isReference) return;
+      this.#showsPlayerView = !isReferee;
+      this.#updateTitle();
+      if (isReferee || !this.#isReferees) return;
+      ui.notifications.warn(game.i18n.localize(problem === "refused" ? "MTU.starmap.keyRefused" : "MTU.starmap.keyUnchecked"));
+    }
+
+    /** Load the page again if whose view it has was changed. */
+    updateViewer() {
+      if (!this.#isReference) this.reload();
     }
 
     reload() {
@@ -263,7 +310,7 @@ function getStarmapWindowClass() {
       this.#help.hidden = true;
       this.#readyTimer = setTimeout(() => { this.#help.hidden = false; }, READY_TIMEOUT_MS);
       this.#frame.src = buildStarmapUrl(this.#campaignSlug, {
-        windows: true, view: this.#view, theme: getStarmapTheme(), search: searchesAsGm(),
+        windows: true, view: this.#view, theme: getStarmapTheme(), search: this.#searchesAsGm, referee: this.#isReferees,
       });
     }
 
@@ -326,8 +373,19 @@ export function updateStarmapTheme() {
   for (const app of starmapWindows.values()) app.sendTheme();
 }
 
+/** Load the open windows again after the choice of view, or the API key, was changed. */
+export function updateStarmapViewer() {
+  if (wantsRefereeView() && !getApiKey()) warnOfNoKey();
+  for (const app of starmapWindows.values()) app.updateViewer();
+}
+
+function warnOfNoKey() {
+  ui.notifications.warn(game.i18n.localize("MTU.starmap.noKey"));
+}
+
 /** Open the campaign's starmap, or bring it forward if it is already open. */
 export function openStarmap() {
+  if (wantsRefereeView() && !getApiKey()) warnOfNoKey();
   return openCampaignWindow();
 }
 

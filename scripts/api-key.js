@@ -8,8 +8,8 @@ function settingKey() {
   return `apiKey-${game.world.id}`;
 }
 
-/** Call once game.user exists: the setting is only listed for a GM. */
-export function registerApiKeySetting() {
+/** Call once game.user exists: the setting is only listed for a GM. `onChange` is called when the key is changed. */
+export function registerApiKeySetting(onChange = () => {}) {
   game.settings.register(MODULE_ID, settingKey(), {
     name: "MTU.settings.apiKey.name",
     hint: "MTU.settings.apiKey.hint",
@@ -17,6 +17,7 @@ export function registerApiKeySetting() {
     config: !!game.user?.isGM,
     type: String,
     default: "",
+    onChange: () => onChange(),
   });
 }
 
