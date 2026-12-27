@@ -12,9 +12,10 @@ export function isValidCampaignSlug(slug) {
  * The address of the starmap, or of one star, object or travel table from it (`view`, from parseStarmapView).
  * `windows` tells the page that this module opens stars and objects in windows of their own. `theme` is for the embedded
  * page only: MTU's own starmap has the theme that the user chose there.
- * `search` tells the embedded page that this module searches the rulebooks for it.
+ * `search` tells the embedded page that this module searches the rulebooks for it. `referee` tells it to ask this module for
+ * the API key, to show what the referee may see. The key itself must never be in an address.
  */
-export function buildStarmapUrl(campaignSlug, { embed = true, windows = false, view = null, theme = null, search = false } = {}) {
+export function buildStarmapUrl(campaignSlug, { embed = true, windows = false, view = null, theme = null, search = false, referee = false } = {}) {
   if (!isValidCampaignSlug(campaignSlug)) return null;
 
   // MTU's own page for this also searches the referee's rulebooks, for a referee who is signed in.
@@ -23,7 +24,7 @@ export function buildStarmapUrl(campaignSlug, { embed = true, windows = false, v
   // One star or object on its own is only served by the embedded page.
   const embedded = embed || !!view;
   const path = embedded ? "/starmap/embed" : "/starmap";
-  const query = new URLSearchParams({ ...(windows && { windows: "1" }), ...(embedded && theme && { theme }), ...(embedded && search && { search: "host" }), ...view }).toString();
+  const query = new URLSearchParams({ ...(windows && { windows: "1" }), ...(embedded && theme && { theme }), ...(embedded && search && { search: "host" }), ...(embedded && referee && { referee: "host" }), ...view }).toString();
   return `${MTU_ORIGIN}/c/${campaignSlug}${path}${query && `?${query}`}`;
 }
 

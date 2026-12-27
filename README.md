@@ -54,13 +54,14 @@ Imported entries are tagged, allowing future refresh without duplication.
 
 ## Starmap
 
-Click the MTU icon at the end of the scene controls on the left, then **Starmap** (the star), to open the campaign's MTU starmap in a window. Everyone can use it, without an MTU account or the API key. Foundry needs an open scene for its controls to work.
+Click the MTU icon at the end of the scene controls on the left, then **Starmap** (the star), to open the campaign's MTU starmap in a window. Everyone can use it, without an MTU account. Foundry needs an open scene for its controls to work.
 
 - The window can be moved, resized and minimised. Its header menu has **Fill or restore window**, **Reload** and **Open in browser**.
 - Clicking **Starmap** again brings the open window forward.
 - Clicking a star opens its orbit map in a window of its own, and so does clicking a planet, belt, gas giant or moon for its details. **Travel Times** has its own window too. They stay open when the starmap is closed.
 - If a star system has been imported, its side panel has a **Journal** button that opens the journal, for everyone who may read it, even if it has been renamed or moved. If not, a GM has an **Import** button that opens the import dialog with the system filled in.
-- Everyone, including the referee, sees what players may see. To see referee data, open the starmap in a browser and sign in to MTU.
+- Players see what players may see. With the API key, a GM sees everything, as the referee does in MTU. **Switch referee / player view** in the window's header menu, or **Starmap view** in the module settings, changes to what players see, for when you share your screen. The window's title says when a GM has the player view.
+- It changes nothing in MTU. To edit, open the starmap in a browser and sign in.
 - **Starmap theme** in the module settings sets its colours, and those of the windows it opens. Everyone chooses their own.
 - Macros can open it with `game.modules.get("my-traveller-universe").api.openStarmap()`.
 
@@ -70,7 +71,7 @@ Click the MTU icon at the end of the scene controls on the left, then **Starmap*
 
 - A GM searches all of the campaign's rulebooks. This uses the API key, so without one a GM gets what players do.
 - Players search those that the referee has made searchable by players in MTU's library.
-- The starmap's own **Reference** panel does the same.
+- The starmap's own **Reference** panel does the same, but a GM with the player view searches there as a player.
 - Macros can open it with `game.modules.get("my-traveller-universe").api.openReference()`.
 
 ### Setting it up
@@ -78,7 +79,7 @@ Click the MTU icon at the end of the scene controls on the left, then **Starmap*
 The referee does this once for each Foundry world.
 
 1. In Foundry, open **Game Settings > Configure Settings > My Traveller Universe** and enter your **Campaign slug**. It is the part after `/c/` in the campaign's MTU address: `charted` in `https://mytravelleruniverse.net/c/charted`.
-2. To import journals as well, copy the **API Token** from MTU's Campaign Settings into **API key** in the module settings. The starmap does not need it. The key stays in that browser and is not shared with players, so enter it in each browser you run the game from.
+2. To see the referee's starmap and import journals, copy the **API Token** from MTU's Campaign Settings into **API key** in the module settings. Players do not need it. The key stays in that browser and is not shared with players, so enter it in each browser you run the game from.
 
 ### If it does not load
 
@@ -116,6 +117,7 @@ https://github.com/swdevlin/mtu-foundry/releases/latest/download/module.json
 | Default Journal Folder | World | Destination folder for imported entries |
 | Campaign slug | World | The MTU campaign shown by the starmap, and used when importing by ID |
 | Starmap theme | This browser | Colours of the starmap and its windows. For everyone, players included |
+| Starmap view | This browser | Whether a GM's starmap shows everything or only what players may see. Listed only for a GM |
 
 ---
 

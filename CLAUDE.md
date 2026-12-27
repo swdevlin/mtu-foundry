@@ -30,11 +30,12 @@ All logic lives in `scripts/`. Files are loaded in this order (declared in `modu
 4. `import-dialog.js` — `MtuImportDialog` FormApplication class
 5. `starmap-url.js` — starmap URL building, slug validation and checking the page's messages
 6. `starmap-theme.js` — each person's theme for the starmap windows, and the list of MTU's themes
-7. `import-system.js` — opening the import dialog, and finding the journal of a star system imported before
-8. `starmap-app.js` — Starmap, star and object windows (ApplicationV2 with an iframe on MTU)
-9. `mtu-menu.js` — MTU in the scene controls: a control with a button per command; v12 also needs an empty canvas layer for it
-10. `update-message.js` — chat message to the GMs after an update, and the list of changes in each version
-11. `main.js` — Foundry hook registration and UI wiring
+7. `starmap-viewer.js` — whether a GM's starmap has the referee's or the player view
+8. `import-system.js` — opening the import dialog, and finding the journal of a star system imported before
+9. `starmap-app.js` — Starmap, star and object windows (ApplicationV2 with an iframe on MTU)
+10. `mtu-menu.js` — MTU in the scene controls: a control with a button per command; v12 also needs an empty canvas layer for it
+11. `update-message.js` — chat message to the GMs after an update, and the list of changes in each version
+12. `main.js` — Foundry hook registration and UI wiring
 
 **Data flow for a new import:**
 1. GM clicks the MTU button in the scene controls, then "Import MTU Star System" → `MtuImportDialog` opens
@@ -54,7 +55,7 @@ All logic lives in `scripts/`. Files are loaded in this order (declared in `modu
 
 **Localization** — All user-visible strings live in `lang/en.json` under `MTU.*` keys. Use `game.i18n.localize()` or `game.i18n.format()` rather than hardcoding strings.
 
-**Settings** — World-scoped settings (`campaignSlug`, `defaultFolderName`, `mDrive`) are registered in `main.js`; access via `game.settings.get('my-traveller-universe', key)`. The API key is a per-world **client** setting in `api-key.js`; read it with `getApiKey()`. Never put it in a world or user setting, a flag or a socket message: players can read those.
+**Settings** — World-scoped settings (`campaignSlug`, `defaultFolderName`, `mDrive`) are registered in `main.js`; access via `game.settings.get('my-traveller-universe', key)`. The API key is a per-world **client** setting in `api-key.js`; read it with `getApiKey()`. Never put it in a world or user setting, a flag or a socket message: players can read those. The only page it is given to is MTU's embedded starmap, for a GM, in a `postMessage` addressed to MTU's origin: never in a URL.
 
 ## Module Manifest
 

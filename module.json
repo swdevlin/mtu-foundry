@@ -23,6 +23,7 @@
     "scripts/import-dialog.js",
     "scripts/starmap-url.js",
     "scripts/starmap-theme.js",
+    "scripts/starmap-viewer.js",
     "scripts/import-system.js",
     "scripts/starmap-app.js",
     "scripts/mtu-menu.js",
