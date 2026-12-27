@@ -100,6 +100,12 @@ Because MTU protects GM-only images, those pages are rendered as live MTU-backed
 
 Install the module through Foundry’s **Install Module** interface using the module browser.
 
+Or paste this address into **Manifest URL** at the bottom of that window:
+
+```text
+https://github.com/swdevlin/mtu-foundry/releases/latest/download/module.json
+```
+
 ---
 
 ## Settings
