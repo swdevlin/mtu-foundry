@@ -2,8 +2,8 @@
   "MTU": {
     "settings": {
       "apiKey": {
-        "name": "MTU API key",
-        "hint": "Your campaign's API token, from its settings page in MTU. Kept only in this browser, for this world, and never shared with players. Enter it again in each browser you run the game from. Used for imports, refreshes and your own /library searches."
+        "name": "API key",
+        "hint": "Your campaign's API token, from its settings page in MTU. Kept only in this browser, for this world, and never shared with players. Enter it again in each browser you run the game from. Used for imports, refreshes, and searching all of the rulebooks."
       },
       "defaultFolderName": {
         "name": "Default journal folder",

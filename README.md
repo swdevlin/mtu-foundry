@@ -78,7 +78,7 @@ Click the MTU icon at the end of the scene controls on the left, then **Starmap*
 The referee does this once for each Foundry world.
 
 1. In Foundry, open **Game Settings > Configure Settings > My Traveller Universe** and enter your **Campaign slug**. It is the part after `/c/` in the campaign's MTU address: `charted` in `https://mytravelleruniverse.net/c/charted`.
-2. To import journals as well, copy the **API Token** from MTU's Campaign Settings into **MTU API key** in the module settings. The starmap does not need it. The key stays in that browser and is not shared with players, so enter it in each browser you run the game from.
+2. To import journals as well, copy the **API Token** from MTU's Campaign Settings into **API key** in the module settings. The starmap does not need it. The key stays in that browser and is not shared with players, so enter it in each browser you run the game from.
 
 ### If it does not load
 
@@ -112,7 +112,7 @@ https://github.com/swdevlin/mtu-foundry/releases/latest/download/module.json
 
 | Setting | Scope | Description |
 |--------|------|-------------|
-| MTU API Key | This browser | Used for authenticated GM-only requests. Listed only for a GM |
+| API key | This browser | Used for authenticated GM-only requests. Listed only for a GM |
 | Default Journal Folder | World | Destination folder for imported entries |
 | Campaign slug | World | The MTU campaign shown by the starmap, and used when importing by ID |
 | Starmap theme | This browser | Colours of the starmap and its windows. For everyone, players included |
